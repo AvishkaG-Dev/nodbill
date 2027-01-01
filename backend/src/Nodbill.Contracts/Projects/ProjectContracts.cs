@@ -1,0 +1,10 @@
+using Nodbill.Contracts.Common;
+
+namespace Nodbill.Contracts.Projects;
+
+public record ProjectResponse(Guid Id, string Name, string CustomerName, DateOnly? DueDate);
+public record ProjectRefResponse(Guid Id, string Name);
+public record ProjectPersonResponse(Guid MembershipId, string Name, UserRole Role, bool SeesAllProjects, bool CanRemove);
+public record ProjectPeopleResponse(IReadOnlyList<ProjectPersonResponse> People, bool CanAdd);
+public record CandidateResponse(Guid MembershipId, string Name, UserRole Role);
+public record GrantAccessRequest(IReadOnlyList<Guid>? MembershipIds);

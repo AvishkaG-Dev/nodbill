@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nodbill.Api/Nodbill.Api.csproj" />
+    <Project Path="src/Nodbill.Application/Nodbill.Application.csproj" />
+    <Project Path="src/Nodbill.Contracts/Nodbill.Contracts.csproj" />
+    <Project Path="src/Nodbill.Domain/Nodbill.Domain.csproj" />
+    <Project Path="src/Nodbill.Infrastructure/Nodbill.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nodbill.ArchitectureTests/Nodbill.ArchitectureTests.csproj" />
+    <Project Path="tests/Nodbill.IntegrationTests/Nodbill.IntegrationTests.csproj" />
+    <Project Path="tests/Nodbill.TestHost/Nodbill.TestHost.csproj" />
+    <Project Path="tests/Nodbill.UnitTests/Nodbill.UnitTests.csproj" />
+  </Folder>
+</Solution>

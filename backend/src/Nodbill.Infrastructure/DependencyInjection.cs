@@ -1,0 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Nodbill.Application.Abstractions.Messaging;
+using Nodbill.Application.Abstractions.Persistence;
+using Nodbill.Infrastructure.Messaging;
+using Nodbill.Infrastructure.Persistence;
+
+namespace Nodbill.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static void AddInfrastructure(this IServiceCollection services, string? developmentMailFolder)
+    {
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<ScopeInterceptor>();
+        services.AddDbContext<NodbillDbContext>((provider, options) => options
+            .UseNpgsql(Connection(provider.GetRequiredService<IConfiguration>(), "App"))
+            .AddInterceptors(provider.GetRequiredService<ScopeInterceptor>()));
+        services.AddScoped<INodbillDb>(provider => provider.GetRequiredService<NodbillDbContext>());
+        if (developmentMailFolder is not null)
+            services.AddSingleton<IInvitationSender>(provider => new FolderInvitationSender(developmentMailFolder, provider.GetRequiredService<IConfiguration>()));
+        else services.AddSingleton<IInvitationSender, EmailNotSetUp>();
+    }
+
+    /// <summary>For commands such as "migrate". The running API never uses this connection.</summary>
+    public static NodbillDbContext OwnerDb(IConfiguration config) =>
+        new(new DbContextOptionsBuilder<NodbillDbContext>().UseNpgsql(Connection(config, "Owner")).Options);
+
+    private static string Connection(IConfiguration config, string name) => config.GetConnectionString(name)
+        ?? throw new InvalidOperationException($"ConnectionStrings:{name} is missing. See README.md.");
+}

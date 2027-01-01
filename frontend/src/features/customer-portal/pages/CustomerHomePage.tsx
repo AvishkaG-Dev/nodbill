@@ -1,0 +1,36 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { LetterTile } from '@/components/common/avatar'
+import { EmptyState, PageTitle } from '@/components/common/states'
+import { Card } from '@/components/ui/card'
+import { meQuery, organizationQuery } from '@/features/organizations'
+import { projectsQuery } from '@/features/projects'
+import { formatDate } from '@/lib/utils'
+
+export function CustomerHomePage({ organizationId }: { organizationId: string }) {
+  const { data: me } = useSuspenseQuery(meQuery)
+  const { data: agency } = useSuspenseQuery(organizationQuery(organizationId))
+  const { data: projects } = useSuspenseQuery(projectsQuery(organizationId))
+  return (
+    <>
+      <PageTitle title={`Hello, ${me.name.split(' ')[0]}`} text={`${agency.customerName}, with ${agency.name}`} />
+      <h2 className="h2 mb-3">Your projects</h2>
+      {projects.length === 0 ? (
+        <EmptyState title="No projects yet" text={`${agency.name} needs to add you to a project. After that, it appears here.`} />
+      ) : (
+        <ul className="grid gap-4">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <Card className="flex items-center gap-4 p-5">
+                <LetterTile name={project.name} />
+                <div>
+                  <h3 className="font-bold">{project.name}</h3>
+                  <p className="small text-muted">{project.dueDate ? `Due ${formatDate(project.dueDate)}` : 'No due date'}</p>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}

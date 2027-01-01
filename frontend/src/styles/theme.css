@@ -1,0 +1,61 @@
+/* Named colors from Nodbill-Design/source/Style.dc.html and StyleDark.dc.html. Components never use a color code directly. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8f7;
+  --surface: #ffffff;
+  --side: #ffffff;
+  --ink: #1c2523;
+  --muted: #52605c;
+  --line: #dce1df;
+  --edge: #7c8985;
+  --act: #0b6a5b;
+  --acth: #085246;
+  --on: #ffffff;
+  --ok: #0b5d57;
+  --okbg: #e3f1ef;
+  --wait: #92400e;
+  --waitbg: #fef3c7;
+  --bad: #b91c1c;
+  --badbg: #fdecec;
+  --info: #1d4f91;
+  --infobg: #e6eef9;
+  --quiet: #eceFed;
+  --hero: #0b4a42;
+  --shade: rgb(7 32 28 / 0.5);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111716;
+  --surface: #1a2221;
+  --side: #161d1c;
+  --ink: #e6ecea;
+  --muted: #a7b4b0;
+  --line: #33403d;
+  --edge: #7f8e89;
+  --act: #2dd4bf;
+  --acth: #5eead4;
+  --on: #06201d;
+  --ok: #7fe3d4;
+  --okbg: #123a35;
+  --wait: #fcd34d;
+  --waitbg: #3b2a0a;
+  --bad: #fca5a5;
+  --badbg: #3a1a1a;
+  --info: #a9cbf5;
+  --infobg: #1b2f48;
+  --quiet: #232d2b;
+  --shade: rgb(0 0 0 / 0.65);
+}
+/* The logo tile is the same in both themes. */
+:root {
+  --logo-tile: #09685b;
+  --logo-mark: #b1fad9;
+}
+/* White letters stay readable on these in both themes. */
+:root {
+  --agency-1: #274c77;
+  --agency-2: #8a3324;
+  --agency-3: #0b4a42;
+  --agency-4: #5b3f8c;
+  --agency-5: #7a4a10;
+}

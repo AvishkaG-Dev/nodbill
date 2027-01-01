@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using Nodbill.Domain.Common;
+using Nodbill.Domain.Customers;
+using Nodbill.Domain.Organizations;
+using Nodbill.Domain.Projects;
+using Nodbill.Domain.Users;
+
+namespace Nodbill.Application.Abstractions.Persistence;
+
+public interface INodbillDb
+{
+    DbSet<User> Users { get; }
+    DbSet<ExternalIdentity> ExternalIdentities { get; }
+    DbSet<Customer> Customers { get; }
+    DbSet<Membership> Memberships { get; }
+    DbSet<Project> Projects { get; }
+    DbSet<ProjectAccess> ProjectAccess { get; }
+    DbSet<Invitation> Invitations { get; }
+    DbSet<AuditEvent> AuditEvents { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken ct);
+
+    /// <summary>Saves and commits only when the work succeeds. An error result or exception rolls everything back.</summary>
+    Task<Common.Result<T>> InTransactionAsync<T>(Func<Task<Common.Result<T>>> work, CancellationToken ct);
+
+    /// <summary>Makes people changes in one agency wait for each other. Use inside a transaction.</summary>
+    Task LockOrganizationAsync(Guid organizationId, CancellationToken ct);
+
+    /// <summary>Invitations of one agency, locked so that one cannot be used twice. Use inside a transaction.</summary>
+    IQueryable<Invitation> LockedInvitations(Guid organizationId);
+
+    /// <summary>Adds a new person, or returns false if another request added the same identity first.</summary>
+    Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct);
+}

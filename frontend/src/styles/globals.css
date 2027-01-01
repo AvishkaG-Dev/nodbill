@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/public-sans';
+@import './theme.css';
+
+@theme inline {
+  --font-sans: 'Public Sans Variable', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-side: var(--side);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-act: var(--act);
+  --color-acth: var(--acth);
+  --color-on: var(--on);
+  --color-ok: var(--ok);
+  --color-okbg: var(--okbg);
+  --color-wait: var(--wait);
+  --color-waitbg: var(--waitbg);
+  --color-bad: var(--bad);
+  --color-badbg: var(--badbg);
+  --color-info: var(--info);
+  --color-infobg: var(--infobg);
+  --color-quiet: var(--quiet);
+  --color-hero: var(--hero);
+  --color-shade: var(--shade);
+  --breakpoint-sm: 680px;
+  --breakpoint-lg: 860px;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink;
+    font-size: 16px;
+    line-height: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled),
+  select,
+  [role='menuitemradio'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--act);
+    outline-offset: 2px;
+  }
+}
+
+@utility h1 {
+  font-size: 34px;
+  line-height: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@utility h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+@utility small {
+  font-size: 14px;
+  line-height: 20px;
+}
+@utility link {
+  color: var(--act);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--acth);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

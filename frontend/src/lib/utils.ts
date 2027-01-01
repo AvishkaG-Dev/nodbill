@@ -1,0 +1,18 @@
+import { clsx, type ClassValue } from 'clsx'
+import { format, parseISO } from 'date-fns'
+import { twMerge } from 'tailwind-merge'
+
+export const cn = (...values: ClassValue[]) => twMerge(clsx(values))
+
+export const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0)).join('').toUpperCase()
+
+/** 2027-02-26 becomes 26 Feb 2027. */
+export const formatDate = (iso: string) => format(parseISO(iso), 'd MMM yyyy')
+
+/** The same text always picks the same number, so a color stays with its owner. */
+export const pick = (text: string, count: number) =>
+  [...text].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) >>> 0, 7) % count
+
+/** Only a path inside this app. Refuses links that would lead to another site. */
+export const safePath = (path: string | undefined) => (path && /^\/(?![/\\])/.test(path) ? path : undefined)

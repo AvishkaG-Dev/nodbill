@@ -1,0 +1,12 @@
+# Optional: use this instead of scripts/db.ps1 if you have Docker.
+services:
+  postgres:
+    image: postgres:17
+    ports: ["127.0.0.1:5433:5432"]
+    environment:
+      POSTGRES_PASSWORD: nodbill_local_only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/db-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  pgdata:

@@ -1,0 +1,16 @@
+export const roles = ['owner', 'admin', 'manager', 'teamMember', 'finance', 'customerApprover', 'customerMember'] as const
+export type Role = (typeof roles)[number]
+
+export const roleNames: Record<Role, string> = {
+  owner: 'Owner',
+  admin: 'Admin',
+  manager: 'Manager',
+  teamMember: 'Team member',
+  finance: 'Finance',
+  customerApprover: 'Customer approver',
+  customerMember: 'Customer',
+}
+
+// These only decide what to show. The API checks every request again.
+export const isCustomer = (role: Role) => role === 'customerApprover' || role === 'customerMember'
+export const seesAllProjects = (role: Role) => role === 'owner' || role === 'admin'
