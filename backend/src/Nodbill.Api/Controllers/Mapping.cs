@@ -23,6 +23,9 @@ public static class Mapping
     // Requests
     internal static SendInvitationCommand ToCommand(this SendInvitationRequest r) =>
         new(r.Email ?? "", r.Role.ToDomain(), r.CustomerId, [.. r.ProjectIds ?? []]);
+    internal static SaveCustomerCommand ToCommand(this SaveCustomerRequest r) => new(r.Name, r.ContactName, r.ContactEmail);
+    internal static SaveProjectCommand ToCommand(this SaveProjectRequest r) => new(r.CustomerId, r.Name, r.StartDate, r.DueDate, r.AgreedScope,
+        r.Currency, r.HourlyRate, r.AgreedPrice, r.PlannedHours, r.ShareHours);
     internal static GrantAccessCommand ToCommand(this GrantAccessRequest r, Guid projectId) => new(projectId, [.. r.MembershipIds ?? []]);
 
     // The signed-in person
@@ -37,7 +40,10 @@ public static class Mapping
     internal static List<PersonResponse> ToContract(this List<PersonResult> people) =>
         [.. people.Select(p => new PersonResponse(p.MembershipId, p.Name, p.Email, p.Role.ToContract(), p.CustomerName, p.Projects.ToContract(), p.CanChange))];
     internal static List<CustomerResponse> ToContract(this List<CustomerResult> customers) =>
-        [.. customers.Select(c => new CustomerResponse(c.Id, c.Name, c.Projects.ToContract()))];
+        
+        [.. customers.Select(c => new CustomerResponse(c.Id, c.Name, c.ContactName, c.ContactEmail, c.Projects.ToContract()))];
+    internal static CustomerDetailsResponse ToContract(this CustomerDetailsResult c) => new(c.Id, c.Name, c.ContactName, c.ContactEmail, c.Projects.ToContract(),
+        [.. c.People.Select(p => new CustomerPersonResponse(p.MembershipId, p.Name, p.Email, p.Role.ToContract(), p.Projects.ToContract()))]);
 
     // Invitations
     internal static InvitationResponse ToContract(this InvitationResult i) => new(i.Id, i.Email, i.Role.ToContract(), i.CustomerName, i.ExpiresAt);
@@ -47,6 +53,8 @@ public static class Mapping
 
     // Projects
     internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);
+    internal static ProjectDetailsResponse ToContract(this ProjectDetailsResult p) => new(p.Id, p.Name, p.CustomerId, p.CustomerName, p.StartDate, p.DueDate,
+        p.AgreedScope, p.Currency, p.HourlyRate, p.AgreedPrice, p.PlannedHours, p.ShareHours, p.CanChange);
     internal static List<ProjectResponse> ToContract(this List<ProjectResult> projects) => [.. projects.Select(p => p.ToContract())];
     internal static List<ProjectRefResponse> ToContract(this List<ProjectRef> projects) =>
         [.. projects.Select(p => new ProjectRefResponse(p.Id, p.Name))];

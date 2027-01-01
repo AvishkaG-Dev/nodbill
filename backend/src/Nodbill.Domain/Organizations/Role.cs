@@ -7,5 +7,8 @@ public static class RoleRules
 {
     public static bool SeesAllProjects(this Role role) => role is Role.Owner or Role.Admin;
     public static bool IsCustomer(this Role role) => role is Role.CustomerApprover or Role.CustomerMember;
+    public static bool CanManageProjects(this Role role) => role is Role.Owner or Role.Admin or Role.Manager;
+    /// <summary>Rates and prices inside the organization. Customers see only the price agreed with them.</summary>
+    public static bool SeesPrices(this Role role) => role is Role.Owner or Role.Admin or Role.Manager or Role.Finance;
     public static bool CanManageProjectPeople(this Role role) => role is Role.Owner or Role.Admin or Role.Manager;
 }

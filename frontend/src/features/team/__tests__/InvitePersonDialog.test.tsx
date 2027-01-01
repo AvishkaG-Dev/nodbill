@@ -10,8 +10,8 @@ vi.mock('../api/team.api', () => ({ sendInvitation: vi.fn(() => Promise.resolve(
 beforeEach(() => vi.clearAllMocks())
 
 const customers = [
-  { id: 'harbor', name: 'Harbor Books', projects: [{ id: 'store', name: 'Store refresh' }] },
-  { id: 'fern', name: 'Green Fern Cafe', projects: [{ id: 'booking', name: 'Booking site' }] },
+  { id: 'harbor', name: 'Harbor Books', contactName: null, contactEmail: null, projects: [{ id: 'store', name: 'Store refresh' }] },
+  { id: 'fern', name: 'Green Fern Cafe', contactName: null, contactEmail: null, projects: [{ id: 'booking', name: 'Booking site' }] },
 ]
 const show = (role: Role = 'owner') =>
   render(

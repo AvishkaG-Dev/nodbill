@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { LetterTile } from '@/components/common/avatar'
 import { EmptyState, PageTitle } from '@/components/common/states'
+import { Button } from '@/components/ui/button'
 import { Field, inputStyle } from '@/components/ui/field'
 import { formatDate } from '@/lib/utils'
 import { projectsQuery } from '../queries/project.queries'
@@ -9,21 +10,24 @@ import { projectsQuery } from '../queries/project.queries'
 interface Props {
   /** Owners and admins. Nobody adds them to projects, so an empty list means the organization has none. */
   seesAll: boolean
+  canAdd: boolean
   organizationId: string
   customer: string | undefined
   onCustomer: (customer: string | undefined) => void
 }
 
-export function ProjectsPage({ seesAll, organizationId, customer, onCustomer }: Props) {
+export function ProjectsPage({ seesAll, canAdd, organizationId, customer, onCustomer }: Props) {
   const { data: projects } = useSuspenseQuery(projectsQuery(organizationId))
   const customers = [...new Set(projects.map((project) => project.customerName))].sort()
   const shown = customer ? projects.filter((project) => project.customerName === customer) : projects
 
+  const add = <Button asChild><Link to="/$organizationId/projects/new" params={{ organizationId }}>Add project</Link></Button>
+
   return (
     <>
-      <PageTitle title="Projects" text={`Projects you can open: ${projects.length}`} />
+      <PageTitle title="Projects" text={`Projects you can open: ${projects.length}`} action={canAdd && projects.length > 0 && add} />
       {projects.length === 0 ? (
-        <EmptyState title="You have no projects yet" text={seesAll ? 'Your organization is ready. Its projects will appear here. You can already invite your team from the Team page.' : 'A manager needs to add you to a project. After that, it appears here.'} />
+        <EmptyState title="You have no projects yet" text={seesAll ? 'Your organization is ready. Add a customer, then create a project for it.' : canAdd ? 'Create a project, or ask to be added to one.' : 'A manager needs to add you to a project. After that, it appears here.'} action={canAdd && <div className="mt-3">{add}</div>} />
       ) : (
         <>
           <div className="mb-8 max-w-[260px]">

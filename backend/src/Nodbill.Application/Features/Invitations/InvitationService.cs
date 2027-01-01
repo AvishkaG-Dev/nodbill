@@ -1,4 +1,3 @@
-using System.Net.Mail;
 using Microsoft.EntityFrameworkCore;
 using Nodbill.Application.Abstractions.Messaging;
 using Nodbill.Application.Abstractions.Identity;
@@ -29,9 +28,8 @@ public class InvitationService(
     public async Task<Result<InvitationResult>> SendAsync(SendInvitationCommand command, CancellationToken ct)
     {
         if (!user.Role.SeesAllProjects() || !user.Membership.CanGive(command.Role)) return Error.NotAllowed;
-        var email = command.Email.Trim().ToLowerInvariant();
-        if (email.Length > 320 || !MailAddress.TryCreate(email, out var address) || address.Address != email)
-            return Error.Invalid("Enter an email address, such as name@example.com.");
+        var email = EmailAddress.Normalize(command.Email);
+        if (!EmailAddress.IsValid(email)) return Error.Invalid("Enter an email address, such as name@example.com.");
         if (command.Role.IsCustomer() != command.CustomerId.HasValue) return Error.Invalid("Choose a customer for customer people only.");
         if (!sender.IsReady) return new Error(ErrorKind.EmailNotReady, "Invitations cannot be sent yet, because email is not set up.");
 

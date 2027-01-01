@@ -7,6 +7,32 @@ export interface Project {
   dueDate: string | null
 }
 
+/** Money and hours are empty when this person may not see them. */
+export interface ProjectDetails extends Project {
+  customerId: string
+  startDate: string | null
+  agreedScope: string
+  currency: string
+  hourlyRate: number | null
+  agreedPrice: number | null
+  plannedHours: number | null
+  shareHours: boolean
+  canChange: boolean
+}
+
+export interface ProjectInput {
+  customerId: string
+  name: string
+  startDate: string | null
+  dueDate: string | null
+  agreedScope: string
+  currency: string
+  hourlyRate: number
+  agreedPrice: number | null
+  plannedHours: number | null
+  shareHours: boolean
+}
+
 export interface ProjectPerson {
   membershipId: string
   name: string

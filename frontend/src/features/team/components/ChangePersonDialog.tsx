@@ -9,13 +9,13 @@ import { addPeople, removePerson } from '@/features/projects'
 import { isCustomer, roleNames, seesAllProjects, type Role } from '@/types/role'
 import { changeRole, removeFromAgency } from '../api/team.api'
 import { useTeamChange } from '../mutations/useTeamChange'
-import type { Person, ProjectRef } from '../types/team.types'
+import type { Person } from '../types/team.types'
 import { levelHelp, levelsFor } from './levels'
 
 interface Props {
   agency: Organization
   person: Person
-  projects: ProjectRef[]
+  projects: { id: string; name: string }[]
   onClose: () => void
 }
 

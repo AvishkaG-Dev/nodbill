@@ -10,6 +10,10 @@ export const initials = (name: string) =>
 /** 2027-02-26 becomes 26 Feb 2027. */
 export const formatDate = (iso: string) => format(parseISO(iso), 'd MMM yyyy')
 
+/** 3200 becomes USD 3,200.00. The code is clearer than a symbol, because several countries use "$". */
+export const formatMoney = (amount: number, currency: string) =>
+  `${currency} ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
 /** The same text always picks the same number, so a color stays with its owner. */
 export const pick = (text: string, count: number) =>
   [...text].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) >>> 0, 7) % count

@@ -18,7 +18,7 @@ public static class Seed
     public static readonly Guid EmailCampaign = Guid.Parse("20000000-0000-4000-8000-000000000004");
     public static readonly Guid HarborBooks = Guid.Parse("30000000-0000-4000-8000-000000000001");
     public static readonly Guid GreenFernCafe = Guid.Parse("30000000-0000-4000-8000-000000000002");
-    private static readonly Guid RedwoodHarborBooks = Guid.Parse("30000000-0000-4000-8000-000000000003");
+    public static readonly Guid RedwoodHarborBooks = Guid.Parse("30000000-0000-4000-8000-000000000003");
 
     /// <summary>A fixed ID per person and organization, so tests can name a membership.</summary>
     public static Guid MembershipId(string person, Guid orgId) =>
@@ -33,10 +33,12 @@ public static class Seed
             db.Add(new ExternalIdentity { Id = Guid.CreateVersion7(), User = users[person.Key], TenantId = TestSignIn.TenantId, ObjectId = person.ObjectId });
 
         db.AddRange(new Organization { Id = Northpine, Name = "Northpine Agency", CreatedAt = now }, new Organization { Id = Redwood, Name = "Redwood Digital", CreatedAt = now });
-        db.AddRange(new Customer { Id = HarborBooks, OrganizationId = Northpine, Name = "Harbor Books" },
+        db.AddRange(new Customer { Id = HarborBooks, OrganizationId = Northpine, Name = "Harbor Books", ContactName = "Alex Morgan", ContactEmail = "alex@harborbooks.example" },
             new Customer { Id = GreenFernCafe, OrganizationId = Northpine, Name = "Green Fern Cafe" },
             new Customer { Id = RedwoodHarborBooks, OrganizationId = Redwood, Name = "Harbor Books" });
-        db.AddRange(new Project { Id = StoreRefresh, OrganizationId = Northpine, CustomerId = HarborBooks, Name = "Store refresh", DueDate = new(2027, 2, 26) },
+        db.AddRange(new Project { Id = StoreRefresh, OrganizationId = Northpine, CustomerId = HarborBooks, Name = "Store refresh", DueDate = new(2027, 2, 26),
+                StartDate = new(2027, 1, 18), HourlyRate = 40, AgreedPrice = 3200, PlannedHours = 80,
+                AgreedScope = "New product page. Checkout redesign with two rounds of visual changes. Launch checklist. Exports and reports are not included." },
             new Project { Id = LoyaltyApp, OrganizationId = Northpine, CustomerId = HarborBooks, Name = "Loyalty app", DueDate = new(2027, 3, 5) },
             new Project { Id = BookingSite, OrganizationId = Northpine, CustomerId = GreenFernCafe, Name = "Booking site", DueDate = new(2027, 3, 26) },
             new Project { Id = EmailCampaign, OrganizationId = Redwood, CustomerId = RedwoodHarborBooks, Name = "Email campaign" });

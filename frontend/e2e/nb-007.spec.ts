@@ -27,6 +27,12 @@ test('AC1 to AC4 Pat registers, creates an organization and owns it', async ({ p
   await expect(page.getByRole('heading', { name: 'You have no projects yet' })).toBeVisible()
   await shot(page, 'new-organization')
   await check(page)
+  // A new owner is led to the first step: a customer, then a project (NB-008).
+  await page.getByRole('link', { name: 'Add project' }).click()
+  await expect(page.getByRole('heading', { name: 'Add a customer first' })).toBeVisible()
+  await page.getByRole('link', { name: 'Go to customers' }).click()
+  await expect(page.getByRole('heading', { name: 'Add your first customer' })).toBeVisible()
+  await check(page)
   await page.getByRole('link', { name: 'Team' }).click()
   await expect(page.getByRole('row', { name: /Pat Quinn.*Owner/ })).toBeVisible()
 

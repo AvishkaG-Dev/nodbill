@@ -76,6 +76,16 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("contact_name");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -269,9 +279,30 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<decimal?>("AgreedPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("agreed_price");
+
+                    b.Property<string>("AgreedScope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasDefaultValue("")
+                        .HasColumnName("agreed_scope");
+
                     b.Property<DateTimeOffset?>("ArchivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("archived_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD")
+                        .HasColumnName("currency");
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid")
@@ -280,6 +311,11 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("DueDate")
                         .HasColumnType("date")
                         .HasColumnName("due_date");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("hourly_rate");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -291,11 +327,29 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
 
+                    b.Property<decimal?>("PlannedHours")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("planned_hours");
+
+                    b.Property<bool>("ShareHours")
+                        .HasColumnType("boolean")
+                        .HasColumnName("share_hours");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrganizationId", "CustomerId");
 
-                    b.ToTable("projects");
+                    b.ToTable("projects", t =>
+                        {
+                            t.HasCheckConstraint("ck_projects_amounts", "hourly_rate >= 0 AND agreed_price >= 0 AND planned_hours >= 0");
+
+                            t.HasCheckConstraint("ck_projects_dates", "due_date >= start_date");
+                        });
                 });
 
             modelBuilder.Entity("Nodbill.Domain.Projects.ProjectAccess", b =>

@@ -54,7 +54,7 @@ test('AC2 Jo cannot find Booking site until added, and loses it at once', async 
     await check(jo)
   }
 
-  const chris = await as(browser, 'Chris Hale', `/${northpine}/projects/${booking}`)
+  const chris = await as(browser, 'Chris Hale', `/${northpine}/projects/${booking}/people`)
   await expect(chris.getByRole('heading', { name: 'Booking site' })).toBeVisible()
   await shot(chris, 'project-people')
   await check(chris)

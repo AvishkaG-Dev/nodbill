@@ -5,16 +5,24 @@ import { ErrorNote } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Checkbox, Field, inputStyle } from '@/components/ui/field'
+import type { Customer } from '@/features/customers'
 import type { Organization } from '@/features/organizations'
 import { isCustomer, roleNames, seesAllProjects } from '@/types/role'
 import { sendInvitation } from '../api/team.api'
 import { useTeamChange } from '../mutations/useTeamChange'
 import { invitationSchema, type InvitationForm } from '../schemas/invitation.schema'
-import type { Customer } from '../types/team.types'
 import { levelHelp, levelsFor } from './levels'
 
-export function InvitePersonDialog({ agency, customers, onClose }: { agency: Organization; customers: Customer[]; onClose: () => void }) {
-  const form = useForm<InvitationForm>({ resolver: zodResolver(invitationSchema), defaultValues: { email: '', role: 'teamMember', customerId: '', projectIds: [] } })
+interface Props {
+  agency: Organization
+  customers: Customer[]
+  /** Opens the form for a person of this customer. */
+  start?: { customerId: string; email: string }
+  onClose: () => void
+}
+
+export function InvitePersonDialog({ agency, customers, start, onClose }: Props) {
+  const form = useForm<InvitationForm>({ resolver: zodResolver(invitationSchema), defaultValues: { email: start?.email ?? '', role: start ? 'customerApprover' : 'teamMember', customerId: start?.customerId ?? '', projectIds: [] } })
   const [role, customerId] = useWatch({ control: form.control, name: ['role', 'customerId'] })
   const errors = form.formState.errors
   const projects = customers.filter((customer) => !isCustomer(role) || customer.id === customerId).flatMap((customer) => customer.projects)

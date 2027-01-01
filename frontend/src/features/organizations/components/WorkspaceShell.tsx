@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, Plus, User, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, Plus, User, Users, X, type LucideIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Logo } from '@/assets/logo'
 import { AgencyTile, PersonAvatar } from '@/components/common/avatar'
 import { ThemeMenu } from '@/components/common/theme-menu'
-import { isCustomer, roleNames, seesAllProjects } from '@/types/role'
+import { canManageProjects, isCustomer, roleNames, seesAllProjects } from '@/types/role'
 import { useSession } from '../hooks/useSession'
 import { meQuery, organizationQuery } from '../queries/organization.queries'
 
@@ -51,7 +51,7 @@ export function WorkspaceShell({ organizationId, children }: { organizationId: s
   )
 }
 
-const sections: Record<string, string> = { projects: 'Projects', team: 'Team', portal: 'Home' }
+const sections: Record<string, string> = { customers: 'Customers', projects: 'Projects', team: 'Team', portal: 'Home' }
 
 function PageName({ organizationId, path }: { organizationId: string; path: string }) {
   const { data: organization } = useSuspenseQuery(organizationQuery(organizationId))
@@ -90,6 +90,9 @@ function SideMenu({ organizationId }: { organizationId: string }) {
       )}
       <nav aria-label="Workspace" className="mt-5 grid gap-1">
         <p className="small px-3.5 pb-1 font-semibold text-muted">Workspace</p>
+        {canManageProjects(organization.role) && (
+          <Link to="/$organizationId/customers" params={params} className={itemStyle}><Item icon={Users} label="Customers" /></Link>
+        )}
         {isCustomer(organization.role) ? (
           <Link to="/$organizationId/portal" params={params} className={itemStyle}><Item icon={House} label="Home" /></Link>
         ) : (
