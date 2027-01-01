@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, User, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, Plus, User, X, type LucideIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Logo } from '@/assets/logo'
@@ -107,6 +107,9 @@ function SideMenu({ organizationId }: { organizationId: string }) {
             <p className="small text-muted">{organization.customerName ?? roleNames[organization.role]}</p>
           </div>
         </div>
+        {!me.organizations.some(({ role }) => role === 'owner') && (
+          <Link to="/new-organization" className={itemStyle}><Item icon={Plus} label="Create my organization" /></Link>
+        )}
         <button type="button" className={itemStyle} onClick={() => void signOut()}><Item icon={LogOut} label="Sign out" /></button>
       </div>
     </div>

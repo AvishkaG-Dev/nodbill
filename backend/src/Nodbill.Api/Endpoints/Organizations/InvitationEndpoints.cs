@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Nodbill.Api.ErrorHandling;
 using Nodbill.Application.Features.Organizations.AcceptInvitation;
 using Nodbill.Application.Features.Organizations.CancelInvitation;
+using Nodbill.Application.Features.Organizations.MyInvitations;
 using Nodbill.Application.Features.Organizations.SendInvitation;
 using Nodbill.Application.Features.Organizations.ViewPeople;
 using Nodbill.Contracts.Organizations;
@@ -42,5 +43,11 @@ internal static class InvitationEndpoints
             .AllowAnonymous();
         links.MapPost("/accept", async (InvitationTokenRequest body, AcceptInvitationHandler handler, CancellationToken ct) =>
             (await handler.HandleAsync(body.Token, ct)).ToOk(id => new AcceptInvitationResponse(id)));
+
+        var mine = app.MapGroup("/api/v1/me/invitations");
+        mine.MapGet("", async (MyInvitationsHandler handler, CancellationToken ct) => (await handler.HandleAsync(ct))
+            .Select(i => new MyInvitationResponse(i.Id, i.OrganizationName, i.InvitedBy, i.Role.ToContract(), i.CustomerName, i.ExpiresAt)));
+        mine.MapPost("/{invitationId:guid}/accept", async (Guid invitationId, AcceptInvitationHandler handler, CancellationToken ct) =>
+            (await handler.HandleAsync(invitationId, ct)).ToOk(id => new AcceptInvitationResponse(id)));
     }
 }

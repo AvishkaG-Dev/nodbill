@@ -10,8 +10,4 @@ export function readInvitationToken() {
   return sessionStorage.getItem(key)
 }
 
-export const saveInvitationToken = (token: string) => sessionStorage.setItem(key, token)
 export const forgetInvitationToken = () => sessionStorage.removeItem(key)
-
-/** The part after '#', if this looks like one of our links. */
-export const tokenFromLink = (link: string) => /#([0-9a-f]{32}\.[\w-]{43})\s*$/i.exec(link)?.[1]

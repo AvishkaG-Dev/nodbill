@@ -1,5 +1,5 @@
 export { WorkspaceShell } from './components/WorkspaceShell'
 export { useSession } from './hooks/useSession'
-export { meQuery, organizationKey, organizationQuery } from './queries/organization.queries'
+export { meQuery, myInvitationsQuery, organizationKey, organizationQuery } from './queries/organization.queries'
 export type { Me, MyOrganization, Organization } from './types/organization.types'
 export { currentWorkspace, enterWorkspace } from './utils/workspace'

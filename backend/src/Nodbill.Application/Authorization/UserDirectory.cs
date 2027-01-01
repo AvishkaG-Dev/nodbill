@@ -21,7 +21,14 @@ public class UserDirectory(INodbillDb db, AccessScope scope, ICurrentActor actor
             if (!await db.TryAddIdentityAsync(identity, ct))
                 user = await FindAsync(ct) ?? throw new InvalidOperationException("Could not create the user.");
         }
+        else if (actor.Email is not null && user.Email != actor.Email)
+        {
+            // Keeps the address current, and fills it in if an earlier sign-in came without one.
+            user.Email = actor.Email;
+            await db.SaveChangesAsync(ct);
+        }
         scope.UserId = user.Id;
+        scope.Email = actor.Email;
         return user;
     }
 

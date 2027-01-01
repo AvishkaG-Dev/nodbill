@@ -34,6 +34,15 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
     public async Task History_and_rules_cannot_be_changed(string sql) =>
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, (await Assert.ThrowsAsync<PostgresException>(() => AppScalar("", Seed.Northpine.ToString(), sql))).SqlState);
 
+    [Fact]
+    public async Task Outside_an_organization_only_invitations_to_my_email_are_visible()
+    {
+        foreach (var name in new[] { "mine", "theirs" }) await api.InviteAsync(api.As("dana"), Seed.Northpine, $"{name}@example.com", "teamMember");
+        const string all = "SELECT coalesce(string_agg(email, ','), '') FROM invitations";
+        Assert.Equal("mine@example.com", await AppScalar("", "", $"SELECT set_config('app.email', 'mine@example.com', false); {all}", last: true));
+        Assert.Equal("", await AppScalar("", Seed.Redwood.ToString(), $"SELECT set_config('app.email', 'mine@example.com', false); {all}", last: true));
+    }
+
     /// <summary>Fails when someone adds an agency table and forgets its policy.</summary>
     [Fact]
     public async Task Every_agency_table_has_row_level_security() => Assert.Equal("", await OwnerScalar("""
@@ -41,14 +50,18 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
         WHERE c.relkind = 'r' AND a.attname = 'organization_id' AND NOT c.relrowsecurity
         """));
 
-    private async Task<string> AppScalar(string userId, string orgId, string sql)
+    private async Task<string> AppScalar(string userId, string orgId, string sql, bool last = false)
     {
         await using var connection = new NpgsqlConnection(api.AppConnection);
         await connection.OpenAsync();
         await using (var set = new NpgsqlCommand("SELECT set_config('app.user_id', $1, false), set_config('app.org_id', $2, false)", connection) { Parameters = { new() { Value = userId }, new() { Value = orgId } } })
             await set.ExecuteNonQueryAsync();
         await using var command = new NpgsqlCommand(sql, connection);
-        return (string?)await command.ExecuteScalarAsync() ?? "";
+        if (!last) return (string?)await command.ExecuteScalarAsync() ?? "";
+        // Two statements: skip the setting and read the answer.
+        await using var reader = await command.ExecuteReaderAsync();
+        await reader.NextResultAsync();
+        return await reader.ReadAsync() ? reader.GetString(0) : "";
     }
 
     private async Task<string> OwnerScalar(string sql)

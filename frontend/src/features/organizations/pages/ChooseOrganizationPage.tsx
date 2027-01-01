@@ -4,6 +4,7 @@ import { SplitLayout } from '@/components/layouts/split-layout'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { roleNames } from '@/types/role'
+import { MyInvitations } from '../components/MyInvitations'
 import type { MyOrganization } from '../types/organization.types'
 
 export const ChooseOrganizationPage = ({ organizations }: { organizations: MyOrganization[] }) => (
@@ -12,6 +13,7 @@ export const ChooseOrganizationPage = ({ organizations }: { organizations: MyOrg
       <h1 className="h1">Choose an organization</h1>
       <p>One login. Each organization sees only its own work with you.</p>
     </div>
+    <MyInvitations />
     <Card className="p-0">
       <ul>
         {organizations.map((organization) => (

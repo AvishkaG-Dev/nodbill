@@ -18,6 +18,15 @@ export interface Organization extends MyOrganization {
   projectCount: number
 }
 
+export interface MyInvitation {
+  id: string
+  organizationName: string
+  invitedBy: string
+  role: Role
+  customerName: string | null
+  expiresAt: string
+}
+
 export interface InvitationPreview {
   organizationName: string
   invitedBy: string

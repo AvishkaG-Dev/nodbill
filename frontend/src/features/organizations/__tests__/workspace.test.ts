@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { beforeEach, expect, test } from 'vitest'
-import { readInvitationToken, tokenFromLink } from '../utils/invitation-token'
+import { readInvitationToken } from '../utils/invitation-token'
 import { currentWorkspace, enterWorkspace, forgetWorkspace } from '../utils/workspace'
 
 beforeEach(() => {
@@ -32,6 +32,4 @@ test('the invitation secret leaves the address bar at once', () => {
   expect(readInvitationToken()).toBe(token)
   expect(window.location.href).not.toContain('#')
   expect(readInvitationToken()).toBe(token)
-  expect(tokenFromLink(` https://app.example/accept-invitation#${token} `)).toBe(token)
-  expect(tokenFromLink('https://app.example/accept-invitation')).toBeUndefined()
 })

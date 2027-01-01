@@ -25,17 +25,18 @@ public sealed class ScopeInterceptor(AccessScope scope) : DbConnectionIntercepto
     private DbCommand Create(DbConnection connection)
     {
         var command = connection.CreateCommand();
-        command.CommandText = "SELECT set_config('app.user_id', @u, false), set_config('app.org_id', @o, false)";
-        Add(command, "u", scope.UserId);
-        Add(command, "o", scope.OrganizationId);
+        command.CommandText = "SELECT set_config('app.user_id', @u, false), set_config('app.org_id', @o, false), set_config('app.email', @e, false)";
+        Add(command, "u", scope.UserId?.ToString());
+        Add(command, "o", scope.OrganizationId?.ToString());
+        Add(command, "e", scope.Email);
         return command;
     }
 
-    private static void Add(DbCommand command, string name, Guid? value)
+    private static void Add(DbCommand command, string name, string? value)
     {
         var parameter = command.CreateParameter();
         parameter.ParameterName = name;
-        parameter.Value = value?.ToString() ?? "";
+        parameter.Value = value ?? "";
         command.Parameters.Add(parameter);
     }
 }

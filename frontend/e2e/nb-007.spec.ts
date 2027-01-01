@@ -34,3 +34,19 @@ test('AC1 to AC4 Pat registers, creates an organization and owns it', async ({ p
   await page.goto('/onboarding')
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
 })
+
+test('AC8 a team member creates their own organization from the menu', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: /^Sam Lee\./ }).click()
+  await page.getByRole('link', { name: 'Create my organization' }).click()
+  await expect(page.getByRole('heading', { name: 'Create your organization' })).toBeVisible()
+  await check(page)
+  await page.getByLabel('Organization name').fill('Lee Studio')
+  await page.getByRole('button', { name: 'Create organization' }).click()
+  await expect(page.getByRole('heading', { name: 'You have no projects yet' })).toBeVisible()
+  // One per person, so the option is gone. The other organization is still there.
+  await expect(page.getByRole('link', { name: 'Create my organization' })).toHaveCount(0)
+  await page.getByRole('link', { name: /Switch organization/ }).click()
+  await expect(page.getByRole('link', { name: 'Open Northpine Agency' })).toBeVisible()
+})

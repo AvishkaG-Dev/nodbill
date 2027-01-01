@@ -17,7 +17,7 @@ Menu names in the Microsoft portal change sometimes. If one differs, look for th
 2. Copy the **Application (client) ID**.
 3. **Expose an API**: accept the suggested `api://<client ID>` address, then **Add a scope** named `access_as_user`.
 4. **Manifest**: set `requestedAccessTokenVersion` to `2`.
-5. **Token configuration > Add optional claim > Access** and add `email`. Nodbill compares it with the invited email.
+5. **Token configuration > Add optional claim > Access** and add `email`. Nodbill compares it with the invited email. Without it, nobody can accept an invitation. If the portal offers to turn on the Microsoft Graph `email` permission, accept.
 
 ## 3. Register the web app
 

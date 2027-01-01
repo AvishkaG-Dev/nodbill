@@ -12,4 +12,5 @@ public record SendInvitationRequest(string? Email, UserRole Role, Guid? Customer
 public record InvitationResponse(Guid Id, string Email, UserRole Role, string? CustomerName, DateTimeOffset ExpiresAt);
 public record InvitationTokenRequest(string? Token);
 public record InvitationPreviewResponse(string OrganizationName, string InvitedBy, string Email, UserRole Role, string? CustomerName, DateTimeOffset ExpiresAt);
+public record MyInvitationResponse(Guid Id, string OrganizationName, string InvitedBy, UserRole Role, string? CustomerName, DateTimeOffset ExpiresAt);
 public record AcceptInvitationResponse(Guid OrganizationId);

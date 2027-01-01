@@ -12,6 +12,7 @@ internal static class Problems
             ErrorKind.NotAvailable => (404, "not-available"),
             ErrorKind.NotAllowed => (403, "not-allowed"),
             ErrorKind.WrongPerson => (403, "invitation-wrong-person"),
+            ErrorKind.EmailMissing => (403, "email-missing"),
             ErrorKind.Invalid => (400, "invalid"),
             ErrorKind.Conflict => (409, "conflict"),
             ErrorKind.InvitationEnded => (410, "invitation-ended"),

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Nodbill.Contracts.Organizations;
 using Nodbill.TestHost;
 using static Nodbill.IntegrationTests.ApiFixture;
 
@@ -24,6 +25,61 @@ public class PeopleTests(ApiFixture api) : IClassFixture<ApiFixture>
     {
         await using var db = api.OwnerDb();
         return await db.Memberships.Where(m => m.User.Email == email && m.OrganizationId == Seed.Northpine).Select(m => m.Id).SingleAsync();
+    }
+
+    private static async Task<List<MyInvitationResponse>> Mine(HttpClient client) => (await client.GetFromJsonAsync<List<MyInvitationResponse>>("/api/v1/me/invitations", Json))!;
+    private static Task<HttpResponseMessage> AcceptFound(HttpClient client, Guid id) => client.PostAsync($"/api/v1/me/invitations/{id}/accept", null);
+    private static readonly System.Text.Json.JsonSerializerOptions Json = new(System.Text.Json.JsonSerializerDefaults.Web)
+    { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase) } };
+
+    [Fact]
+    public async Task An_invited_person_finds_the_invitation_without_the_link()
+    {
+        await api.InviteAsync(api.As("dana"), Seed.Northpine, "found@example.com", "customerMember", Seed.HarborBooks, Seed.LoyaltyApp);
+        var person = api.As(NewPerson("found"));
+        var found = Assert.Single(await Mine(person));
+        Assert.Equal(("Northpine Agency", "Dana Cole", "Harbor Books"), (found.OrganizationName, found.InvitedBy, found.CustomerName));
+        // Finding it gives no access yet.
+        Assert.Equal(HttpStatusCode.NotFound, (await person.GetAsync(Org(Seed.Northpine))).StatusCode);
+
+        // Nobody else can see or use it, also not someone whose sign-in has no email.
+        foreach (var other in new[] { api.As(NewPerson("curious")), api.As(NewPerson("found") with { Email = "" }) })
+        {
+            Assert.Empty(await Mine(other));
+            Assert.Equal(HttpStatusCode.Gone, (await AcceptFound(other, found.Id)).StatusCode);
+        }
+
+        var both = await Task.WhenAll(AcceptFound(person, found.Id), AcceptFound(person, found.Id));
+        Assert.All(both, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        Assert.Empty(await Mine(person));
+        Assert.Equal(["Loyalty app"], await AccessTests.Names(person, Org(Seed.Northpine, "/projects")));
+    }
+
+    [Fact]
+    public async Task A_cancelled_invitation_is_not_found()
+    {
+        var dana = api.As("dana");
+        await api.InviteAsync(dana, Seed.Northpine, "cancelled@example.com", "teamMember");
+        var person = api.As(NewPerson("cancelled"));
+        var id = Assert.Single(await Mine(person)).Id;
+        Assert.Equal(HttpStatusCode.NoContent, (await dana.DeleteAsync(Org(Seed.Northpine, $"/invitations/{id}"))).StatusCode);
+        Assert.Empty(await Mine(person));
+        Assert.Equal(HttpStatusCode.Gone, (await AcceptFound(person, id)).StatusCode);
+    }
+
+    /// <summary>Entra leaves the email out of the access token until the API registration asks for it.</summary>
+    [Fact]
+    public async Task A_sign_in_without_email_is_explained_and_repaired_at_the_next_one()
+    {
+        var token = await api.InviteAsync(api.As("dana"), Seed.Northpine, "noemail@example.com", "teamMember");
+        var person = NewPerson("noemail");
+        var refused = await Accept(api.As(person with { Email = "" }), token);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Contains("email-missing", await refused.Content.ReadAsStringAsync());
+
+        (await Accept(api.As(person), token)).EnsureSuccessStatusCode();
+        await using var db = api.OwnerDb();
+        Assert.Equal("noemail@example.com", (await db.Users.SingleAsync(u => u.DisplayName == "noemail")).Email);
     }
 
     [Fact]
