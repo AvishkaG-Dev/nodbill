@@ -27,6 +27,8 @@ public static class DependencyInjection
     public static NodbillDbContext OwnerDb(IConfiguration config) =>
         new(new DbContextOptionsBuilder<NodbillDbContext>().UseNpgsql(Connection(config, "Owner")).Options);
 
-    private static string Connection(IConfiguration config, string name) => config.GetConnectionString(name)
-        ?? throw new InvalidOperationException($"ConnectionStrings:{name} is missing. See README.md.");
+    // A value that starts with "<" is a placeholder from appsettings.json.
+    private static string Connection(IConfiguration config, string name) =>
+        config.GetConnectionString(name) is { Length: > 0 } value && !value.StartsWith('<') ? value
+            : throw new InvalidOperationException($"ConnectionStrings:{name} is missing. See README.md.");
 }

@@ -24,6 +24,7 @@ Menu names in the Microsoft portal change sometimes. If one differs, look for th
 1. **New registration**. Name: `Nodbill Web`. Platform: **Single-page application**. Redirect address: `http://localhost:5173/login`.
 2. Copy its **Application (client) ID**.
 3. **API permissions > Add > My APIs > Nodbill API**, tick `access_as_user`, then **Grant admin consent**.
+4. To sign in from the API page, open **Authentication** and add a second **Single-page application** address: `http://localhost:5080/swagger/oauth2-redirect.html`. Development only.
 
 ## 4. Sign-in page
 
@@ -33,18 +34,20 @@ Menu names in the Microsoft portal change sometimes. If one differs, look for th
 
 ## 5. Tell Nodbill
 
-Run from `backend`:
+Put the values in `backend/src/Nodbill.Api/appsettings.Development.json`, which Git ignores. Create it if it is missing:
 
-```powershell
-dotnet user-secrets set "AzureAd:Instance" "https://nodbilldev.ciamlogin.com/" --project src/Nodbill.Api
-dotnet user-secrets set "AzureAd:TenantId" "TENANT_ID" --project src/Nodbill.Api
-dotnet user-secrets set "AzureAd:ClientId" "API_CLIENT_ID" --project src/Nodbill.Api
-dotnet user-secrets set "Spa:ClientId" "WEB_CLIENT_ID" --project src/Nodbill.Api
-```
+| Setting | Value |
+| --- | --- |
+| `AzureAd:Instance` | `https://YOUR_TENANT_NAME.ciamlogin.com/` |
+| `AzureAd:TenantId` | Tenant ID from part 1 |
+| `AzureAd:ClientId` | `Nodbill API` client ID from part 2 |
+| `Spa:ClientId` | `Nodbill Web` client ID from part 3 |
+
+`appsettings.json` holds only placeholders, to show what a deployed API needs. Give a deployed API its values as environment settings, such as `AzureAd__TenantId`.
 
 ## 6. Prove it works
 
-1. Run `migrate`, then `create-agency` with your own email address (see `backend/README.md`).
+1. Start the API once to create the tables, then run `create-agency` with your own email address (see `backend/README.md`).
 2. Start the API and the web app, open the printed link and sign in with that email.
 3. Invite a second address and accept it in a private window. Then remove that person and check that access ends at once.
 4. Record the result under AC9 in `docs/features/NB-001.md`.

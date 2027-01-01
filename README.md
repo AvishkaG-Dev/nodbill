@@ -21,7 +21,7 @@ Open http://localhost:5174. The test sign-in lives in `backend/tests` and `front
 ## Run the real app
 
 1. Set up Microsoft Entra with `docs/entra-setup.md`.
-2. Set up the database and store the connection strings outside Git. See `backend/README.md`.
+2. Set up PostgreSQL. See `backend/README.md`. The API creates the database and tables when it starts in development.
 3. Run `dotnet run --project backend/src/Nodbill.Api` and, in `frontend`, `pnpm dev`. Open http://localhost:5173.
 
 ## Checks

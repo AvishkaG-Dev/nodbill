@@ -47,9 +47,22 @@ public class TokenTests(ApiFixture api) : IClassFixture<ApiFixture>
     [Theory, InlineData("Production"), InlineData("Development"), InlineData("Testing")]
     public void The_product_does_not_start_without_entra(string environment)
     {
-        using var product = new WebApplicationFactory<Nodbill.Api.ProductMarker>().WithWebHostBuilder(b => b.UseEnvironment(environment));
+        using var product = new WebApplicationFactory<Nodbill.Api.ProductMarker>().WithWebHostBuilder(b => b.UseEnvironment(environment)
+            .UseSetting("AzureAd:TenantId", "")); // Development has real values in appsettings.Development.json.
         var error = Assert.ThrowsAny<Exception>(() => product.CreateClient());
         Assert.Contains("Entra is not set up", error.ToString());
+    }
+
+    /// <summary>A live API must not publish its list of endpoints.</summary>
+    [Theory, InlineData("Development", true), InlineData("Production", false)]
+    public async Task Swagger_is_only_in_development(string environment, bool visible)
+    {
+        using var product = new WebApplicationFactory<Nodbill.Api.ProductMarker>().WithWebHostBuilder(b => b.UseEnvironment(environment)
+            .UseSetting("ConnectionStrings:App", api.AppConnection).UseSetting("ConnectionStrings:Owner", api.OwnerConnection)
+            .UseSetting("AzureAd:Instance", "https://example.ciamlogin.com/").UseSetting("AzureAd:TenantId", Guid.NewGuid().ToString())
+            .UseSetting("AzureAd:ClientId", Guid.NewGuid().ToString()).UseSetting("Spa:ClientId", Guid.NewGuid().ToString()));
+        foreach (var path in new[] { "/swagger/index.html", "/openapi/v1.json" })
+            Assert.Equal(visible, (await product.CreateClient().GetAsync(path)).IsSuccessStatusCode);
     }
 
     private async Task<HttpStatusCode> Status(string token) => (await api.WithToken(token).GetAsync("/api/v1/me")).StatusCode;

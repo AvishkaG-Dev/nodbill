@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Nodbill.Api;
 using Nodbill.Api.Authentication;
+using Nodbill.Api.Swagger;
 using Nodbill.Infrastructure;
 using Nodbill.Infrastructure.Persistence;
 
@@ -23,6 +24,11 @@ switch (args)
 
 builder.AddNodbill();
 builder.AddEntraAuthentication();
+builder.AddDevelopmentSwagger();
 var app = builder.Build();
+// Development only: creates the database if it is missing, then updates its tables. Elsewhere, run "migrate" before the new version starts.
+if (app.Environment.IsDevelopment())
+    await using (var db = DependencyInjection.OwnerDb(app.Configuration)) await db.Database.MigrateAsync();
+app.UseDevelopmentSwagger();
 app.UseNodbill();
 app.Run();

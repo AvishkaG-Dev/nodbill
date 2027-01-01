@@ -27,7 +27,7 @@ internal static class InvitationEndpoints
         {
             var result = await handler.HandleAsync(new SendInvitationCommand(body.Email ?? "", body.Role.ToDomain(), body.CustomerId, [.. body.ProjectIds ?? []]), ct);
             return result.Error?.ToProblem() ?? Results.Created((string?)null, result.Value!.ToContract());
-        });
+        }).Produces<InvitationResponse>(StatusCodes.Status201Created);
 
         invitations.MapDelete("/{invitationId:guid}", async (Guid invitationId, CancelInvitationHandler handler, CancellationToken ct) =>
             (await handler.HandleAsync(invitationId, ct)).ToNoContent());

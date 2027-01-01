@@ -10,8 +10,9 @@ public static class EntraAuthentication
     public static void AddEntraAuthentication(this WebApplicationBuilder builder)
     {
         var entra = builder.Configuration.GetSection("AzureAd");
-        if (!Guid.TryParse(entra["TenantId"], out var tenantId) || string.IsNullOrEmpty(entra["ClientId"])
-            || string.IsNullOrEmpty(entra["Instance"]) || string.IsNullOrEmpty(builder.Configuration["Spa:ClientId"]))
+        // These checks also refuse the placeholders in appsettings.json.
+        if (!Guid.TryParse(entra["TenantId"], out var tenantId) || !Guid.TryParse(entra["ClientId"], out _)
+            || !Uri.TryCreate(entra["Instance"], UriKind.Absolute, out _) || !Guid.TryParse(builder.Configuration["Spa:ClientId"], out _))
             throw new InvalidOperationException("Microsoft Entra is not set up. See docs/entra-setup.md.");
 
         // Checks signature, issuer, audience and lifetime.

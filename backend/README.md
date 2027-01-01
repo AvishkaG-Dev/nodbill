@@ -16,14 +16,25 @@
 
 ## Database
 
-`scripts/db.ps1 start` runs a local PostgreSQL on port 5433. To use your own server instead, open `scripts/db-init.sql`, choose your own passwords, and run it once as `postgres`.
+`scripts/db.ps1 start` runs a local PostgreSQL on port 5433. To use your own server instead, run this once as `postgres`, with your own password:
 
-Store the connections with user secrets, which live outside this folder. Run these from `backend`, with your own values:
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:App" "Host=127.0.0.1;Port=5433;Database=nodbill_db;Username=nodbill_app;Password=YOUR_APP_PASSWORD" --project src/Nodbill.Api
-dotnet user-secrets set "ConnectionStrings:Owner" "Host=127.0.0.1;Port=5433;Database=nodbill_db;Username=nodbill_owner;Password=YOUR_OWNER_PASSWORD" --project src/Nodbill.Api
+```sql
+CREATE ROLE nodbill_owner LOGIN CREATEDB PASSWORD 'YOUR_PASSWORD';
+CREATE ROLE nodbill_app LOGIN NOBYPASSRLS PASSWORD 'YOUR_PASSWORD';
 ```
+
+In development, the API creates the database and updates its tables each time it starts. Elsewhere it never does: run `migrate` first.
+
+Put the connections in `src/Nodbill.Api/appsettings.Development.json`, which Git ignores. If the file is missing, create it with the same names as `appsettings.json`. Use port 5433 for the local PostgreSQL above, or your own server's port:
+
+```json
+"ConnectionStrings": {
+  "App": "Host=127.0.0.1;Port=5432;Database=nodbill_db;Username=nodbill_app;Password=YOUR_PASSWORD",
+  "Owner": "Host=127.0.0.1;Port=5432;Database=nodbill_db;Username=nodbill_owner;Password=YOUR_PASSWORD"
+}
+```
+
+Never use `postgres` here. It skips row-level security. Never put a real password in `appsettings.json`, which Git keeps.
 
 A deployed API gets only `ConnectionStrings__App`, as an environment setting.
 
@@ -35,5 +46,7 @@ dotnet run --project src/Nodbill.Api -- create-agency "My Agency" owner@example.
 ```
 
 In development, invitation emails are saved in `.local/mail`, which Git ignores. Outside development, invitations are refused until email is added in Step 3.
+
+API page, in development only: http://localhost:5080/swagger. To sign in there, see part 3 of `docs/entra-setup.md`.
 
 Health: `/health/live` and `/health/ready`.
