@@ -47,7 +47,7 @@ dotnet run --project src/Nodbill.Api -- migrate
 dotnet run --project src/Nodbill.Api -- create-organization "My Organization" owner@example.com   # Prints the owner's invitation link
 ```
 
-In development, invitation emails are saved in `.local/mail`, which Git ignores. Outside development, invitations are refused until email is added in Step 3.
+Invitations are sent by email once `Email` is filled in. See `docs/email-setup.md`. Until then, development saves them in `.local/mail`, which Git ignores, and elsewhere they are refused.
 
 API page, in development only: https://localhost:7080/swagger or http://localhost:5080/swagger. For HTTPS, run `dotnet dev-certs https --trust` once. To sign in there, see part 3 of `docs/entra-setup.md`.
 

@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "MailKit": {
+        "type": "Direct",
+        "requested": "[5.2.1, )",
+        "resolved": "5.2.1",
+        "contentHash": "z9+SvfkJUUMVZLJNZAFcNX/LXmaVpTui96o0CqNS+4oIh+hU0jlZMqLxpMxoAwwcrYYA6iWZNAmY7ZcAHbY6bQ==",
+        "dependencies": {
+          "MimeKit.Core": "5.2.1"
+        }
+      },
       "Microsoft.EntityFrameworkCore.Relational": {
         "type": "Direct",
         "requested": "[10.0.16, )",
@@ -118,6 +127,11 @@
         "type": "Transitive",
         "resolved": "10.0.16",
         "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
+      },
+      "MimeKit.Core": {
+        "type": "Transitive",
+        "resolved": "5.2.1",
+        "contentHash": "iMtY/O8Y68iLcd7zLmdMDyB/KVzzBpqbkWR9n65j5SykDRZG5zGt+iHDREuIw4wjLgGDauA1N3n9WDN23rlVVQ=="
       },
       "Npgsql": {
         "type": "Transitive",

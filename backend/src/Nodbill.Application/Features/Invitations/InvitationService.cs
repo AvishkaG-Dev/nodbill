@@ -69,7 +69,10 @@ public class InvitationService(
         }, ct);
         if (saved.Error is { } error) return error;
 
-        await sender.SendAsync(new InvitationEmail(email, user.Membership.Organization.Name, user.DisplayName, user.CurrentOrganizationId, secret, saved.Value!.ExpiresAt), ct);
+        var sent = await sender.SendAsync(new InvitationEmail(
+            email, user.Membership.Organization.Name, user.DisplayName, user.CurrentOrganizationId, secret, saved.Value!.ExpiresAt), ct);
+        // Sending again replaces this invitation, so trying once more is safe.
+        if (!sent) return new Error(ErrorKind.EmailFailed, "The invitation was saved, but the email could not be sent. Please send it again in a minute.");
         return new InvitationResult(saved.Value.Id, email, command.Role, customerName, saved.Value.ExpiresAt);
     }
 

@@ -5,7 +5,7 @@ namespace Nodbill.Api.Middleware;
 
 internal static class RateLimits
 {
-    /// <summary>For addresses that strangers could try again and again: invitation links and new organizations.</summary>
+    /// <summary>For what someone could repeat to do harm: trying invitation links, making organizations and sending invitation emails.</summary>
     public const string Invitations = "invitations";
 
     public static void AddInvitationRateLimit(this RateLimiterOptions options, int perMinute) => options.AddPolicy(Invitations, http =>

@@ -12,9 +12,9 @@ public sealed class TestInbox(IConfiguration config) : IInvitationSender
     public bool IsReady => true;
     public IEnumerable<TestEmail> Emails => _emails.Reverse();
 
-    public Task SendAsync(InvitationEmail email, CancellationToken ct)
+    public Task<bool> SendAsync(InvitationEmail email, CancellationToken ct)
     {
         _emails.Enqueue(new TestEmail(email.To, email.OrganizationName, email.InvitedBy, email.Link(config["App:PublicOrigin"]!)));
-        return Task.CompletedTask;
+        return Task.FromResult(true);
     }
 }

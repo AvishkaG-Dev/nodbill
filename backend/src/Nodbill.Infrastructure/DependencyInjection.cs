@@ -18,9 +18,12 @@ public static class DependencyInjection
             .UseNpgsql(Connection(provider.GetRequiredService<IConfiguration>(), "App"))
             .AddInterceptors(provider.GetRequiredService<ScopeInterceptor>()));
         services.AddScoped<INodbillDb>(provider => provider.GetRequiredService<NodbillDbContext>());
-        if (developmentMailFolder is not null)
-            services.AddSingleton<IInvitationSender>(provider => new FolderInvitationSender(developmentMailFolder, provider.GetRequiredService<IConfiguration>()));
-        else services.AddSingleton<IInvitationSender, EmailNotSetUp>();
+        services.AddSingleton<IInvitationSender>(provider =>
+        {
+            var config = provider.GetRequiredService<IConfiguration>();
+            if (EmailSettings.Read(config) is { } email) return ActivatorUtilities.CreateInstance<SmtpInvitationSender>(provider, email);
+            return developmentMailFolder is not null ? new FolderInvitationSender(developmentMailFolder, config) : new EmailNotSetUp();
+        });
     }
 
     /// <summary>For commands such as "migrate". The running API never uses this connection.</summary>

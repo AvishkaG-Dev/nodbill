@@ -9,5 +9,6 @@ public record InvitationEmail(string To, string OrganizationName, string Invited
 public interface IInvitationSender
 {
     bool IsReady { get; }
-    Task SendAsync(InvitationEmail email, CancellationToken ct);
+    /// <summary>Returns false when the email could not be sent. The reason is in the log.</summary>
+    Task<bool> SendAsync(InvitationEmail email, CancellationToken ct);
 }

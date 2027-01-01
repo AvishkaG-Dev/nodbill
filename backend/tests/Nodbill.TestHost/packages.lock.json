@@ -38,6 +38,14 @@
           "Azure.Core": "1.37.0"
         }
       },
+      "MailKit": {
+        "type": "Transitive",
+        "resolved": "5.2.1",
+        "contentHash": "z9+SvfkJUUMVZLJNZAFcNX/LXmaVpTui96o0CqNS+4oIh+hU0jlZMqLxpMxoAwwcrYYA6iWZNAmY7ZcAHbY6bQ==",
+        "dependencies": {
+          "MimeKit.Core": "5.2.1"
+        }
+      },
       "Microsoft.AspNetCore.Authentication.JwtBearer": {
         "type": "Transitive",
         "resolved": "10.0.13",
@@ -261,6 +269,11 @@
         "resolved": "2.13.0",
         "contentHash": "wavlgBYnn7uU/ZGhFHNl0UlDOlwz+6KRduKkqdCCbfxxANaQ1rmBpETVGdwXanAM6twQOxsvI3CBEGF4OScbeQ=="
       },
+      "MimeKit.Core": {
+        "type": "Transitive",
+        "resolved": "5.2.1",
+        "contentHash": "iMtY/O8Y68iLcd7zLmdMDyB/KVzzBpqbkWR9n65j5SykDRZG5zGt+iHDREuIw4wjLgGDauA1N3n9WDN23rlVVQ=="
+      },
       "Npgsql": {
         "type": "Transitive",
         "resolved": "10.0.4",
@@ -341,6 +354,7 @@
       "nodbill.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "MailKit": "[5.2.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.16, )",
           "Nodbill.Application": "[1.0.0, )",
           "Nodbill.Domain": "[1.0.0, )",

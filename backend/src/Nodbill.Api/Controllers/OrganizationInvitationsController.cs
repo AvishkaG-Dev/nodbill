@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Nodbill.Api.ErrorHandling;
+using Nodbill.Api.Middleware;
 using Nodbill.Application.Features.Invitations;
 using Nodbill.Contracts.Organizations;
 
@@ -22,12 +24,14 @@ public sealed class OrganizationInvitationsController(IInvitationService invitat
     }
 
     [HttpPost]
+    [EnableRateLimiting(RateLimits.Invitations)]
     [EndpointSummary("Invite a person. Replaces an older open invitation to the same email")]
     [ProducesResponseType<InvitationResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<InvitationResponse>> Send(SendInvitationRequest body, CancellationToken ct)
     {

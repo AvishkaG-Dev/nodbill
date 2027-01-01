@@ -17,6 +17,7 @@ internal static class Problems
             ErrorKind.Conflict => (409, "conflict"),
             ErrorKind.InvitationEnded => (410, "invitation-ended"),
             ErrorKind.EmailNotReady => (503, "email-not-ready"),
+            ErrorKind.EmailFailed => (503, "email-failed"),
             _ => throw new InvalidOperationException($"No status for {error.Kind}."),
         };
         return new ObjectResult(new ProblemDetails { Status = status, Title = error.Message, Type = type })
