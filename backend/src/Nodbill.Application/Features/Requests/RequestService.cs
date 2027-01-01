@@ -14,11 +14,13 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
 {
     private Expression<Func<ChangeRequest, RequestResult>> ToResult()
     {
-        var seesPrice = user.Role.SeesQuotePrices();
+        var (seesPrice, seesInvoices) = (user.Role.SeesQuotePrices(), user.Role.SeesPrices());
         return r => new RequestResult(r.Id, r.Title, r.Status, r.ProjectId, r.Project.Name, r.Project.Customer.Name, r.CreatedBy.DisplayName, r.CreatedAt,
             seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => (decimal?)q.Total).FirstOrDefault() : null,
             seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => q.Currency).FirstOrDefault() : null,
-            db.QuoteDecisions.Where(d => d.RequestId == r.Id).Max(d => d.Number));
+            db.QuoteDecisions.Where(d => d.RequestId == r.Id).Max(d => d.Number), r.DoneAt, r.DoneBy!.DisplayName,
+            seesInvoices && r.Status == RequestStatus.Done,
+            seesInvoices ? db.InvoiceRecords.Where(i => i.RequestId == r.Id && i.RemovedAt == null).Select(i => new InvoiceResult(i.Number, i.Date)).FirstOrDefault() : null);
     }
 
     public Task<List<RequestResult>> ListAsync(Guid? projectId, CancellationToken ct) => access.VisibleRequests()
@@ -60,7 +62,7 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
             db.ChangeRequests.Add(request);
             audit.Record("request.submitted", request.Id, request.ProjectId);
             if (user.Role.IsCustomer())
-                notifier.Queue(await notifier.ManagersAsync(request.ProjectId, ct), request.Id, $"{user.Membership.Customer?.Name} asked for extra work: {title}",
+                notifier.Queue(await notifier.OnProjectOrOwnersAsync(request.ProjectId, Role.Manager, ct), request.Id, $"{user.Membership.Customer?.Name} asked for extra work: {title}",
                     $"{user.DisplayName} asked for: {title}\n\n{(details == "" ? "No more details." : details)}");
             return request.Id;
         }, ct);

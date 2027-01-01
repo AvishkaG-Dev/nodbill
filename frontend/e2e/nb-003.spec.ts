@@ -1,21 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Browser, type Page } from '@playwright/test'
-
-const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
-const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
-const phone = async (page: Page, name: string) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await shot(page, name)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await page.setViewportSize({ width: 1440, height: 900 })
-}
-async function as(browser: Browser, name: string, path = '/') {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
-  await page.goto(path)
-  await page.getByRole('button', { name: /^(Sign in|Continue to sign in)$/ }).click()
-  await page.getByRole('button', { name: new RegExp(`^${name}\\.`) }).click()
-  return page
-}
+import { expect, test } from '@playwright/test'
+import { as, check, phone, shot } from './helpers'
 
 test('AC1, AC3, AC4 and AC5 Chris writes, previews and sends a quote', async ({ browser }) => {
   test.setTimeout(60_000) // One long story with five sign-ins.

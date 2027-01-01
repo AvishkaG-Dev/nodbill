@@ -74,6 +74,7 @@ test('AC1, AC3 and AC8 Alex asks with a file, Chris adds a team file', async ({ 
 
 test('AC2 and AC5 a manager records a request that Sam reads and Jo cannot find', async ({ browser }) => {
   const chris = await as(browser, 'Chris Hale')
+  await chris.getByRole('link', { name: 'Projects' }).click()
   await chris.getByRole('link', { name: /Booking site/ }).click()
   await chris.getByRole('link', { name: 'Extra work' }).click()
   await expect(chris.getByText('Nobody asked for extra work on this project yet.')).toBeVisible()

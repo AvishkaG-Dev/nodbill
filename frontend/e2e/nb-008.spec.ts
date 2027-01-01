@@ -71,7 +71,7 @@ test('AC9 Dana adds a customer, creates its project and invites the contact', as
   // Next step: add people. Then the overview shows what was saved.
   await expect(page.getByRole('heading', { name: 'Online orders' })).toBeVisible()
   await expect(page).toHaveURL(/\/people$/)
-  await page.getByRole('link', { name: 'Overview' }).click()
+  await page.getByRole('navigation', { name: 'Project', exact: true }).getByRole('link', { name: 'Overview' }).click()
   await expect(page.getByText('USD 1,500.00')).toBeVisible()
   await expect(page.getByText(/^1 Feb\w* 2027$/)).toBeVisible()
   await shot(page, 'project-overview')

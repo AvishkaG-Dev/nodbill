@@ -38,10 +38,7 @@ export function DecisionNote({ organizationId, organizationName, requestId, deci
   ]
   return (
     <Card className="mt-4 grid gap-5">
-      <div>
-        <h3 className="h2">This work is approved</h3>
-        <p>{fromCustomer ? `${organizationName} can now start the work.` : 'The work can start.'}</p>
-      </div>
+      <h3 className="h2">This work is approved</h3>
       <dl className="grid gap-4 sm:grid-cols-4">
         {facts.map(([name, value]) => <div key={name}><dt className="small text-muted">{name}</dt><dd className="font-semibold wrap-anywhere">{value}</dd></div>)}
       </dl>

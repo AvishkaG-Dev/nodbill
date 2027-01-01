@@ -1,41 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { as, check, phone, sendQuote, shot } from './helpers'
 import { server } from './server'
-
-const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
-const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
-const phone = async (page: Page, name: string) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await shot(page, name)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await page.setViewportSize({ width: 1440, height: 900 })
-}
-async function as(browser: Browser, name: string, path = '/') {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
-  await page.goto(path)
-  await page.getByRole('button', { name: /^(Sign in|Continue to sign in)$/ }).click()
-  await page.getByRole('button', { name: new RegExp(`^${name}\\.`) }).click()
-  return page
-}
-
-/** Chris records a request and sends a quote of these hours. Returns the address of the request. */
-async function sendQuote(chris: Page, title: string, hours: string) {
-  await chris.getByRole('link', { name: 'Requests' }).click()
-  await chris.getByRole('button', { name: 'New request' }).click()
-  await chris.getByRole('dialog').getByLabel('Project').selectOption('Store refresh, Harbor Books')
-  await chris.getByRole('dialog').getByLabel('Request title').fill(title)
-  await chris.getByRole('button', { name: 'Save request' }).click()
-  await expect(chris.getByRole('heading', { name: 'Next: write the quote' })).toBeVisible()
-  const address = chris.url()
-  await chris.getByRole('link', { name: 'Write quote' }).click()
-  await chris.getByLabel('Hours').fill(hours)
-  await chris.getByLabel('Added working days').fill('1')
-  await chris.getByLabel('What is included').fill('An Excel file of filtered orders')
-  await chris.getByRole('button', { name: 'Save and preview' }).click()
-  await chris.getByRole('button', { name: 'Send quote' }).click()
-  await expect(chris.getByText(/Quote version 1, sent/)).toBeVisible()
-  return address
-}
 
 test('AC1, AC4, AC6 and AC7 Alex approves and gets a number, a date and a receipt', async ({ browser, request }) => {
   test.setTimeout(60_000) // One long story with four sign-ins.
@@ -67,7 +32,7 @@ test('AC1, AC4, AC6 and AC7 Alex approves and gets a number, a date and a receip
   const number = receipt.suggestedFilename().slice(0, 5)
 
   await chris.reload()
-  await expect(chris.getByText('The work can start.')).toBeVisible()
+  await expect(chris.getByText('Approved. The work has not started yet.')).toBeVisible()
   await expect(chris.getByRole('link', { name: /new version/ })).toHaveCount(0)
   await chris.getByRole('link', { name: 'Projects' }).click()
   await chris.getByRole('link', { name: /Store refresh/ }).click()

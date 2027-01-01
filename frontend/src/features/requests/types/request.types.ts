@@ -1,4 +1,5 @@
-export type RequestStatus = 'submitted' | 'estimating' | 'awaitingDecision' | 'approved' | 'declined'
+export type RequestStatus = 'submitted' | 'estimating' | 'awaitingDecision' | 'approved' | 'declined' | 'inProgress' | 'done'
+export type WorkStep = 'start' | 'complete' | 'reopen'
 export type RequestSource = 'whatsApp' | 'email' | 'phone' | 'other'
 
 export interface WorkRequest {
@@ -15,6 +16,12 @@ export interface WorkRequest {
   currency: string | null
   /** Empty until the work is approved. */
   number: number | null
+  doneAt: string | null
+  doneBy: string | null
+  /** Empty for work that is not done, and for people who may not see invoices. */
+  billing: 'ready' | 'invoiced' | null
+  invoiceNumber: string | null
+  invoiceDate: string | null
 }
 
 export interface RequestFile {

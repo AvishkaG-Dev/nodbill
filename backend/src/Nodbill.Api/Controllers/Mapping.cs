@@ -1,5 +1,6 @@
 using Nodbill.Application.Features.Customers;
 using Nodbill.Application.Features.Invitations;
+using Nodbill.Application.Features.Invoicing;
 using Nodbill.Application.Features.Organizations;
 using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
@@ -8,6 +9,7 @@ using Nodbill.Application.Features.Requests;
 using Nodbill.Application.Features.Users;
 using Nodbill.Contracts.Common;
 using Nodbill.Contracts.Customers;
+using Nodbill.Contracts.Invoicing;
 using Nodbill.Contracts.Organizations;
 using Nodbill.Contracts.Projects;
 using Nodbill.Contracts.Quotes;
@@ -42,6 +44,8 @@ public static class Mapping
 
     internal static DecideCommand ToCommand(this DecideQuoteRequest r, Guid requestId) => new(requestId, r.QuoteId, r.Approve, r.Comment);
 
+    internal static RecordInvoiceCommand ToCommand(this RecordInvoiceRequest r, Guid requestId) => new(requestId, r.Number, r.Date);
+
     // The signed-in person
     internal static MeResponse ToContract(this MeResult me) =>
         new(me.Id, me.Name, me.Email, [.. me.Organizations.Select(o => new MyOrganization(o.Id, o.Name, o.Role.ToContract()))]);
@@ -67,10 +71,13 @@ public static class Mapping
     // Requests for extra work
     public static RequestState ToContract(this RequestStatus status) => Enum.Parse<RequestState>(status.ToString());
     public static RequestOrigin ToContract(this RequestSource source) => Enum.Parse<RequestOrigin>(source.ToString());
+    private static BillingState? Billing(this RequestResult r) => r.Invoice is not null ? BillingState.Invoiced : r.CanBeInvoiced ? BillingState.Ready : null;
     internal static List<RequestResponse> ToContract(this List<RequestResult> requests) => [.. requests.Select(r =>
-        new RequestResponse(r.Id, r.Title, r.Status.ToContract(), r.ProjectId, r.ProjectName, r.CustomerName, r.CreatedBy, r.CreatedAt, r.Amount, r.Currency, r.Number))];
+        new RequestResponse(r.Id, r.Title, r.Status.ToContract(), r.ProjectId, r.ProjectName, r.CustomerName, r.CreatedBy, r.CreatedAt,
+            r.Amount, r.Currency, r.Number, r.DoneAt, r.DoneBy, r.Billing(), r.Invoice?.Number, r.Invoice?.Date))];
     internal static RequestDetailsResponse ToContract(this RequestDetailsResult d) => new(d.Request.Id, d.Request.Title, d.Request.Status.ToContract(),
-        d.Request.ProjectId, d.Request.ProjectName, d.Request.CustomerName, d.Request.CreatedBy, d.Request.CreatedAt, d.Request.Number, d.Details, d.Source?.ToContract(),
+        d.Request.ProjectId, d.Request.ProjectName, d.Request.CustomerName, d.Request.CreatedBy, d.Request.CreatedAt,
+        d.Request.Amount, d.Request.Currency, d.Request.Number, d.Request.DoneAt, d.Request.DoneBy, d.Request.Billing(), d.Request.Invoice?.Number, d.Request.Invoice?.Date, d.Details, d.Source?.ToContract(),
         [.. d.Files.Select(f => new RequestFileResponse(f.Id, f.Name, f.Size, f.CustomerCanSee, f.AddedBy, f.AddedAt))], d.CanAddFiles);
 
     // Quotes
@@ -80,6 +87,10 @@ public static class Mapping
         q.Hours, q.HourlyRate, q.Currency, q.Total, q.AddedWorkingDays, q.SentBy, q.SentAt, q.Decision?.ToContract()))];
     public static DecisionKind ToContract(this DecisionOutcome outcome) => Enum.Parse<DecisionKind>(outcome.ToString());
     internal static DecisionResponse ToContract(this DecisionResult d) => new(d.Outcome.ToContract(), d.Number, d.Comment, d.DecidedBy, d.DecidedAt, d.DueDateBefore, d.DueDateAfter);
+
+    // Invoicing
+    internal static List<BillingTotalsResponse> ToContract(this List<BillingTotals> totals) =>
+        [.. totals.Select(t => new BillingTotalsResponse(t.Currency, t.Approved, t.Done, t.Invoiced, t.ReadyToInvoice, t.ReadyCount))];
 
     // Projects
     internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);

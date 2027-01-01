@@ -26,11 +26,11 @@ public class Notifier(IUserContext user, INodbillDb db, TimeProvider clock)
         .Where(a => a.ProjectId == projectId && a.Membership.Role == role && a.Membership.RemovedAt == null)
         .Select(a => a.Membership.UserId).ToListAsync(ct);
 
-    /// <summary>The project's managers. Without one, the owners and admins, so a request is never missed.</summary>
-    public async Task<List<Guid>> ManagersAsync(Guid projectId, CancellationToken ct)
+    /// <summary>People with this level on the project. Without one, the owners and admins, so nothing is missed.</summary>
+    public async Task<List<Guid>> OnProjectOrOwnersAsync(Guid projectId, Role role, CancellationToken ct)
     {
-        var managers = await OnProjectAsync(projectId, Role.Manager, ct);
-        return managers.Count > 0 ? managers : await db.Memberships
+        var people = await OnProjectAsync(projectId, role, ct);
+        return people.Count > 0 ? people : await db.Memberships
             .Where(m => m.RemovedAt == null && (m.Role == Role.Owner || m.Role == Role.Admin)).Select(m => m.UserId).ToListAsync(ct);
     }
 }

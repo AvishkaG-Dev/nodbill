@@ -18,4 +18,8 @@ export const canManageProjects = (role: Role) => role === 'owner' || role === 'a
 export const canRequestWork = (role: Role) => canManageProjects(role) || isCustomer(role)
 /** Only the customer decides about their money, never the team. */
 export const canDecide = (role: Role) => role === 'customerApprover'
+export const canDoWork = (role: Role) => canManageProjects(role) || role === 'teamMember'
+/** Managers see what is invoiced. People who handle the money record it. */
+export const seesInvoices = (role: Role) => canManageProjects(role) || role === 'finance'
+export const canRecordInvoices = (role: Role) => role === 'owner' || role === 'admin' || role === 'finance'
 export const seesAllProjects = (role: Role) => role === 'owner' || role === 'admin'

@@ -3,8 +3,8 @@ using Nodbill.Domain.Users;
 
 namespace Nodbill.Domain.Requests;
 
-/// <summary>Later steps, from estimating to done, arrive with their own features. Stored as text.</summary>
-public enum RequestStatus { Submitted, Estimating, AwaitingDecision, Approved, Declined }
+/// <summary>How far the work is. Billing is separate: see InvoiceRecord. Stored as text.</summary>
+public enum RequestStatus { Submitted, Estimating, AwaitingDecision, Approved, Declined, InProgress, Done }
 
 /// <summary>Where the customer asked, when a manager writes it down.</summary>
 public enum RequestSource { WhatsApp, Email, Phone, Other }
@@ -23,4 +23,8 @@ public class ChangeRequest
     public Guid CreatedByUserId { get; set; }
     public User CreatedBy { get; set; } = null!;
     public DateTimeOffset CreatedAt { get; set; }
+    /// <summary>Filled in only while the status is Done.</summary>
+    public DateTimeOffset? DoneAt { get; set; }
+    public Guid? DoneByUserId { get; set; }
+    public User? DoneBy { get; set; }
 }

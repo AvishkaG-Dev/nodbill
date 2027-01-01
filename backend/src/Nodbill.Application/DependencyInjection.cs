@@ -4,6 +4,7 @@ using Nodbill.Application.Authorization;
 using Nodbill.Application.Common;
 using Nodbill.Application.Features.Customers;
 using Nodbill.Application.Features.Invitations;
+using Nodbill.Application.Features.Invoicing;
 using Nodbill.Application.Features.Organizations;
 using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
@@ -37,5 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IRequestService, RequestService>();
         services.AddScoped<IQuoteService, QuoteService>();
         services.AddScoped<IQuoteDecisionService, QuoteDecisionService>();
+        services.AddScoped<IWorkService, WorkService>();
+        services.AddScoped<IInvoicingService, InvoicingService>();
     }
 }

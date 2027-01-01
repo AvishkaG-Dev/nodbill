@@ -7,6 +7,7 @@ using Nodbill.Application.Authorization;
 using Nodbill.Application.Common;
 using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
+using Nodbill.Domain.Invoicing;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
 using Nodbill.Domain.Quotes;
@@ -37,6 +38,7 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<QuoteDraft> QuoteDrafts => Set<QuoteDraft>();
     public DbSet<QuoteDecision> QuoteDecisions => Set<QuoteDecision>();
+    public DbSet<InvoiceRecord> InvoiceRecords => Set<InvoiceRecord>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();

@@ -163,6 +163,62 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.ToTable("customers");
                 });
 
+            modelBuilder.Entity("Nodbill.Domain.Invoicing.InvoiceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("removed_at");
+
+                    b.Property<Guid?>("RemovedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("removed_by_user_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedByUserId");
+
+                    b.HasIndex("RemovedByUserId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasFilter("removed_at IS NULL");
+
+                    b.HasIndex("OrganizationId", "RequestId");
+
+                    b.ToTable("invoice_records");
+                });
+
             modelBuilder.Entity("Nodbill.Domain.Organizations.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -671,6 +727,14 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(8000)")
                         .HasColumnName("details");
 
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at");
+
+                    b.Property<Guid?>("DoneByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("done_by_user_id");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
                         .HasColumnName("organization_id");
@@ -700,9 +764,14 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
+                    b.HasIndex("DoneByUserId");
+
                     b.HasIndex("OrganizationId", "ProjectId", "CreatedAt");
 
-                    b.ToTable("change_requests", (string)null);
+                    b.ToTable("change_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_change_requests_done", "(status = 'Done') = (done_at IS NOT NULL) AND (done_at IS NULL) = (done_by_user_id IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("Nodbill.Domain.Requests.RequestFile", b =>
@@ -845,6 +914,31 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasForeignKey("OrganizationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Invoicing.InvoiceRecord", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Users.User", "RecordedBy")
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("RemovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Nodbill.Domain.Requests.ChangeRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "RequestId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecordedBy");
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("Nodbill.Domain.Organizations.Invitation", b =>
@@ -1033,6 +1127,11 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Nodbill.Domain.Users.User", "DoneBy")
+                        .WithMany()
+                        .HasForeignKey("DoneByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Nodbill.Domain.Projects.Project", "Project")
                         .WithMany()
                         .HasForeignKey("OrganizationId", "ProjectId")
@@ -1041,6 +1140,8 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("DoneBy");
 
                     b.Navigation("Project");
                 });

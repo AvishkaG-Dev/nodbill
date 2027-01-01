@@ -24,6 +24,8 @@ import { Route as AuthenticatedOrganizationIdCustomersRouteRouteImport } from '.
 import { Route as AuthenticatedOrganizationIdProjectsRouteRouteImport } from './routes/_authenticated/$organizationId/projects/route'
 import { Route as AuthenticatedOrganizationIdCustomersIndexRouteImport } from './routes/_authenticated/$organizationId/customers/index'
 import { Route as AuthenticatedOrganizationIdCustomersCustomerIdRouteImport } from './routes/_authenticated/$organizationId/customers/$customerId'
+import { Route as AuthenticatedOrganizationIdInvoicingIndexRouteImport } from './routes/_authenticated/$organizationId/invoicing/index'
+import { Route as AuthenticatedOrganizationIdOverviewIndexRouteImport } from './routes/_authenticated/$organizationId/overview/index'
 import { Route as AuthenticatedOrganizationIdPortalIndexRouteImport } from './routes/_authenticated/$organizationId/portal/index'
 import { Route as AuthenticatedOrganizationIdProjectsIndexRouteImport } from './routes/_authenticated/$organizationId/projects/index'
 import { Route as AuthenticatedOrganizationIdProjectsProjectIdRouteRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/route'
@@ -121,6 +123,18 @@ const AuthenticatedOrganizationIdCustomersCustomerIdRoute =
     id: '/$customerId',
     path: '/$customerId',
     getParentRoute: () => AuthenticatedOrganizationIdCustomersRouteRoute,
+  } as any)
+const AuthenticatedOrganizationIdInvoicingIndexRoute =
+  AuthenticatedOrganizationIdInvoicingIndexRouteImport.update({
+    id: '/invoicing/',
+    path: '/invoicing/',
+    getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
+  } as any)
+const AuthenticatedOrganizationIdOverviewIndexRoute =
+  AuthenticatedOrganizationIdOverviewIndexRouteImport.update({
+    id: '/overview/',
+    path: '/overview/',
+    getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
   } as any)
 const AuthenticatedOrganizationIdPortalIndexRoute =
   AuthenticatedOrganizationIdPortalIndexRouteImport.update({
@@ -222,6 +236,8 @@ export interface FileRoutesByFullPath {
   '/$organizationId/customers/$customerId': typeof AuthenticatedOrganizationIdCustomersCustomerIdRoute
   '/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/$organizationId/customers/': typeof AuthenticatedOrganizationIdCustomersIndexRoute
+  '/$organizationId/invoicing/': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/$organizationId/overview/': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/$organizationId/portal/': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/$organizationId/projects/': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/$organizationId/requests/': typeof AuthenticatedOrganizationIdRequestsIndexRoute
@@ -247,6 +263,8 @@ export interface FileRoutesByTo {
   '/$organizationId/customers/$customerId': typeof AuthenticatedOrganizationIdCustomersCustomerIdRoute
   '/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/$organizationId/customers': typeof AuthenticatedOrganizationIdCustomersIndexRoute
+  '/$organizationId/invoicing': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/$organizationId/overview': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/$organizationId/portal': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/$organizationId/projects': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/$organizationId/requests': typeof AuthenticatedOrganizationIdRequestsIndexRoute
@@ -278,6 +296,8 @@ export interface FileRoutesById {
   '/_authenticated/$organizationId/customers/$customerId': typeof AuthenticatedOrganizationIdCustomersCustomerIdRoute
   '/_authenticated/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/_authenticated/$organizationId/customers/': typeof AuthenticatedOrganizationIdCustomersIndexRoute
+  '/_authenticated/$organizationId/invoicing/': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/_authenticated/$organizationId/overview/': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/_authenticated/$organizationId/portal/': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/_authenticated/$organizationId/projects/': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/_authenticated/$organizationId/requests/': typeof AuthenticatedOrganizationIdRequestsIndexRoute
@@ -309,6 +329,8 @@ export interface FileRouteTypes {
     | '/$organizationId/customers/$customerId'
     | '/$organizationId/projects/new'
     | '/$organizationId/customers/'
+    | '/$organizationId/invoicing/'
+    | '/$organizationId/overview/'
     | '/$organizationId/portal/'
     | '/$organizationId/projects/'
     | '/$organizationId/requests/'
@@ -334,6 +356,8 @@ export interface FileRouteTypes {
     | '/$organizationId/customers/$customerId'
     | '/$organizationId/projects/new'
     | '/$organizationId/customers'
+    | '/$organizationId/invoicing'
+    | '/$organizationId/overview'
     | '/$organizationId/portal'
     | '/$organizationId/projects'
     | '/$organizationId/requests'
@@ -364,6 +388,8 @@ export interface FileRouteTypes {
     | '/_authenticated/$organizationId/customers/$customerId'
     | '/_authenticated/$organizationId/projects/new'
     | '/_authenticated/$organizationId/customers/'
+    | '/_authenticated/$organizationId/invoicing/'
+    | '/_authenticated/$organizationId/overview/'
     | '/_authenticated/$organizationId/portal/'
     | '/_authenticated/$organizationId/projects/'
     | '/_authenticated/$organizationId/requests/'
@@ -490,6 +516,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$organizationId/customers/$customerId'
       preLoaderRoute: typeof AuthenticatedOrganizationIdCustomersCustomerIdRouteImport
       parentRoute: typeof AuthenticatedOrganizationIdCustomersRouteRoute
+    }
+    '/_authenticated/$organizationId/invoicing/': {
+      id: '/_authenticated/$organizationId/invoicing/'
+      path: '/invoicing'
+      fullPath: '/$organizationId/invoicing/'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdInvoicingIndexRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
+    }
+    '/_authenticated/$organizationId/overview/': {
+      id: '/_authenticated/$organizationId/overview/'
+      path: '/overview'
+      fullPath: '/$organizationId/overview/'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdOverviewIndexRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
     }
     '/_authenticated/$organizationId/portal/': {
       id: '/_authenticated/$organizationId/portal/'
@@ -652,6 +692,8 @@ interface AuthenticatedOrganizationIdRouteRouteChildren {
   AuthenticatedOrganizationIdCustomersRouteRoute: typeof AuthenticatedOrganizationIdCustomersRouteRouteWithChildren
   AuthenticatedOrganizationIdProjectsRouteRoute: typeof AuthenticatedOrganizationIdProjectsRouteRouteWithChildren
   AuthenticatedOrganizationIdIndexRoute: typeof AuthenticatedOrganizationIdIndexRoute
+  AuthenticatedOrganizationIdInvoicingIndexRoute: typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  AuthenticatedOrganizationIdOverviewIndexRoute: typeof AuthenticatedOrganizationIdOverviewIndexRoute
   AuthenticatedOrganizationIdPortalIndexRoute: typeof AuthenticatedOrganizationIdPortalIndexRoute
   AuthenticatedOrganizationIdRequestsIndexRoute: typeof AuthenticatedOrganizationIdRequestsIndexRoute
   AuthenticatedOrganizationIdTeamIndexRoute: typeof AuthenticatedOrganizationIdTeamIndexRoute
@@ -668,6 +710,10 @@ const AuthenticatedOrganizationIdRouteRouteChildren: AuthenticatedOrganizationId
       AuthenticatedOrganizationIdProjectsRouteRouteWithChildren,
     AuthenticatedOrganizationIdIndexRoute:
       AuthenticatedOrganizationIdIndexRoute,
+    AuthenticatedOrganizationIdInvoicingIndexRoute:
+      AuthenticatedOrganizationIdInvoicingIndexRoute,
+    AuthenticatedOrganizationIdOverviewIndexRoute:
+      AuthenticatedOrganizationIdOverviewIndexRoute,
     AuthenticatedOrganizationIdPortalIndexRoute:
       AuthenticatedOrganizationIdPortalIndexRoute,
     AuthenticatedOrganizationIdRequestsIndexRoute:

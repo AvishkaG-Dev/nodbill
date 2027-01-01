@@ -8,7 +8,7 @@ internal class ChangeRequestConfiguration : IEntityTypeConfiguration<ChangeReque
 {
     public void Configure(EntityTypeBuilder<ChangeRequest> e)
     {
-        e.ToTable("ChangeRequests");
+        e.ToTable("ChangeRequests", t => t.HasCheckConstraint("ck_change_requests_done", "(status = 'Done') = (done_at IS NOT NULL) AND (done_at IS NULL) = (done_by_user_id IS NULL)"));
         e.Property(x => x.Title).HasMaxLength(200);
         e.Property(x => x.Details).HasMaxLength(8000);
         e.HasAlternateKey(x => new { x.OrganizationId, x.Id });
@@ -16,6 +16,7 @@ internal class ChangeRequestConfiguration : IEntityTypeConfiguration<ChangeReque
         e.HasOne(x => x.Project).WithMany().HasForeignKey(x => new { x.OrganizationId, x.ProjectId })
             .HasPrincipalKey(x => new { x.OrganizationId, x.Id }).OnDelete(DeleteBehavior.Restrict);
         e.HasOne(x => x.CreatedBy).WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+        e.HasOne(x => x.DoneBy).WithMany().HasForeignKey(x => x.DoneByUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

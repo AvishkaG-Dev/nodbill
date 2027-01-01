@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
+using Nodbill.Domain.Invoicing;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
 using Nodbill.Domain.Quotes;
@@ -22,6 +23,7 @@ public interface INodbillDb
     DbSet<Quote> Quotes { get; }
     DbSet<QuoteDraft> QuoteDrafts { get; }
     DbSet<QuoteDecision> QuoteDecisions { get; }
+    DbSet<InvoiceRecord> InvoiceRecords { get; }
     DbSet<OutboxMessage> OutboxMessages { get; }
     DbSet<Invitation> Invitations { get; }
     DbSet<AuditEvent> AuditEvents { get; }

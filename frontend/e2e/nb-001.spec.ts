@@ -151,6 +151,8 @@ test('AC8 phone, keyboard and dark mode', async ({ browser }) => {
   await page.goto('/')
   await shot(page, 'phone-sign-in')
   await signIn(page, 'Dana Cole')
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  await page.goto(`/${northpine}/projects`)
   await expect(projectCards(page)).toHaveCount(3)
   await shot(page, 'phone-projects')
   await page.getByRole('button', { name: 'Menu' }).focus()
