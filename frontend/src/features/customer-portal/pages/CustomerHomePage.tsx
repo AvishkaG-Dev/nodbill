@@ -4,15 +4,17 @@ import { EmptyState, PageTitle } from '@/components/common/states'
 import { Card } from '@/components/ui/card'
 import { meQuery, organizationQuery } from '@/features/organizations'
 import { projectsQuery } from '@/features/projects'
+import { NewRequestButton, RequestTable, requestsQuery } from '@/features/requests'
 import { formatDate } from '@/lib/utils'
 
 export function CustomerHomePage({ organizationId }: { organizationId: string }) {
   const { data: me } = useSuspenseQuery(meQuery)
   const { data: agency } = useSuspenseQuery(organizationQuery(organizationId))
   const { data: projects } = useSuspenseQuery(projectsQuery(organizationId))
+  const { data: requests } = useSuspenseQuery(requestsQuery(organizationId))
   return (
     <>
-      <PageTitle title={`Hello, ${me.name.split(' ')[0]}`} text={`${agency.customerName}, with ${agency.name}`} />
+      <PageTitle title={`Hello, ${me.name.split(' ')[0]}`} text={`${agency.customerName}, with ${agency.name}`} action={projects.length > 0 && <NewRequestButton organization={agency} />} />
       <h2 className="h2 mb-3">Your projects</h2>
       {projects.length === 0 ? (
         <EmptyState title="No projects yet" text={`${agency.name} needs to add you to a project. After that, it appears here.`} />
@@ -30,6 +32,12 @@ export function CustomerHomePage({ organizationId }: { organizationId: string })
             </li>
           ))}
         </ul>
+      )}
+      {requests.length > 0 && (
+        <>
+          <h2 className="h2 mt-10 mb-3">Recent requests</h2>
+          <RequestTable organizationId={organizationId} requests={requests.slice(0, 5)} show="project" />
+        </>
       )}
     </>
   )

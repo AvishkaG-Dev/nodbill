@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, Plus, User, Users, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, ChevronsUpDown, Folder, House, LogOut, Menu, MessageSquare, Plus, User, Users, X, type LucideIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Logo } from '@/assets/logo'
@@ -51,7 +51,7 @@ export function WorkspaceShell({ organizationId, children }: { organizationId: s
   )
 }
 
-const sections: Record<string, string> = { customers: 'Customers', projects: 'Projects', team: 'Team', portal: 'Home' }
+const sections: Record<string, string> = { customers: 'Customers', projects: 'Projects', requests: 'Requests', team: 'Team', portal: 'Home' }
 
 function PageName({ organizationId, path }: { organizationId: string; path: string }) {
   const { data: organization } = useSuspenseQuery(organizationQuery(organizationId))
@@ -98,6 +98,7 @@ function SideMenu({ organizationId }: { organizationId: string }) {
         ) : (
           <Link to="/$organizationId/projects" params={params} className={itemStyle}><Item icon={Folder} label="Projects" /></Link>
         )}
+        <Link to="/$organizationId/requests" params={params} className={itemStyle}><Item icon={MessageSquare} label="Requests" /></Link>
         {seesAllProjects(organization.role) && (
           <Link to="/$organizationId/team" params={params} className={itemStyle}><Item icon={User} label="Team" /></Link>
         )}

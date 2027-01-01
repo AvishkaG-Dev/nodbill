@@ -19,7 +19,7 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(expected.ToString(), await AppScalar(userId, (organization == 1 ? Seed.Northpine : Seed.Redwood).ToString(), "SELECT count(*)::text FROM projects"));
     }
 
-    [Theory, InlineData("organizations"), InlineData("memberships"), InlineData("customers"), InlineData("projects"), InlineData("project_access"), InlineData("invitations"), InlineData("invitation_projects"), InlineData("audit_events")]
+    [Theory, InlineData("organizations"), InlineData("memberships"), InlineData("customers"), InlineData("projects"), InlineData("project_access"), InlineData("change_requests"), InlineData("request_files"), InlineData("invitations"), InlineData("invitation_projects"), InlineData("audit_events")]
     public async Task With_nobody_signed_in_there_are_no_rows(string table) => Assert.Equal("0", await AppScalar("", "", $"SELECT count(*)::text FROM {table}"));
 
     [Fact]

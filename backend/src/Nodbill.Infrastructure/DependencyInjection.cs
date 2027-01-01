@@ -3,14 +3,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Nodbill.Application.Abstractions.Messaging;
 using Nodbill.Application.Abstractions.Persistence;
+using Nodbill.Application.Abstractions.Storage;
 using Nodbill.Infrastructure.Messaging;
 using Nodbill.Infrastructure.Persistence;
+using Nodbill.Infrastructure.Storage;
 
 namespace Nodbill.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static void AddInfrastructure(this IServiceCollection services, string? developmentMailFolder)
+    /// <param name="developmentFolder">Development only: keeps emails and files on this computer.</param>
+    public static void AddInfrastructure(this IServiceCollection services, string? developmentFolder)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ScopeInterceptor>();
@@ -22,8 +25,9 @@ public static class DependencyInjection
         {
             var config = provider.GetRequiredService<IConfiguration>();
             if (EmailSettings.Read(config) is { } email) return ActivatorUtilities.CreateInstance<SmtpInvitationSender>(provider, email);
-            return developmentMailFolder is not null ? new FolderInvitationSender(developmentMailFolder, config) : new EmailNotSetUp();
+            return developmentFolder is not null ? new FolderInvitationSender(Path.Combine(developmentFolder, "mail"), config) : new EmailNotSetUp();
         });
+        services.AddSingleton<IFileStore>(developmentFolder is not null ? new FolderFileStore(Path.Combine(developmentFolder, "files")) : new FilesNotSetUp());
     }
 
     /// <summary>For commands such as "migrate". The running API never uses this connection.</summary>

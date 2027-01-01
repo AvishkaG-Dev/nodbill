@@ -6,6 +6,7 @@ using Nodbill.Api;
 using Nodbill.Api.Authorization;
 using Nodbill.Api.Middleware;
 using Nodbill.Application.Abstractions.Messaging;
+using Nodbill.Application.Abstractions.Storage;
 using Nodbill.Contracts.Users;
 using Nodbill.Infrastructure;
 using Nodbill.TestHost;
@@ -31,6 +32,8 @@ builder.Services.AddAccessPolicy(TestSignIn.TenantId);
 builder.Services.AddSingleton(new SignInConfigResponse("test", null, null, null));
 builder.Services.AddSingleton<TestInbox>();
 builder.Services.Replace(ServiceDescriptor.Singleton<IInvitationSender>(s => s.GetRequiredService<TestInbox>()));
+builder.Services.AddSingleton<TestFiles>();
+builder.Services.Replace(ServiceDescriptor.Singleton<IFileStore>(s => s.GetRequiredService<TestFiles>()));
 
 var app = builder.Build();
 // The same steps as the product's Program.cs, without Swagger.

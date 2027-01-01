@@ -3,13 +3,16 @@ using Nodbill.Application.Features.Invitations;
 using Nodbill.Application.Features.Organizations;
 using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
+using Nodbill.Application.Features.Requests;
 using Nodbill.Application.Features.Users;
 using Nodbill.Contracts.Common;
 using Nodbill.Contracts.Customers;
 using Nodbill.Contracts.Organizations;
 using Nodbill.Contracts.Projects;
+using Nodbill.Contracts.Requests;
 using Nodbill.Contracts.Users;
 using Nodbill.Domain.Organizations;
+using Nodbill.Domain.Requests;
 
 namespace Nodbill.Api.Controllers;
 
@@ -28,6 +31,9 @@ public static class Mapping
         r.Currency, r.HourlyRate, r.AgreedPrice, r.PlannedHours, r.ShareHours);
     internal static GrantAccessCommand ToCommand(this GrantAccessRequest r, Guid projectId) => new(projectId, [.. r.MembershipIds ?? []]);
 
+    internal static SubmitRequestCommand ToCommand(this SubmitRequestRequest r) =>
+        new(r.ProjectId, r.Title, r.Details, r.Source is { } source ? Enum.Parse<RequestSource>(source.ToString()) : null);
+
     // The signed-in person
     internal static MeResponse ToContract(this MeResult me) =>
         new(me.Id, me.Name, me.Email, [.. me.Organizations.Select(o => new MyOrganization(o.Id, o.Name, o.Role.ToContract()))]);
@@ -40,7 +46,6 @@ public static class Mapping
     internal static List<PersonResponse> ToContract(this List<PersonResult> people) =>
         [.. people.Select(p => new PersonResponse(p.MembershipId, p.Name, p.Email, p.Role.ToContract(), p.CustomerName, p.Projects.ToContract(), p.CanChange))];
     internal static List<CustomerResponse> ToContract(this List<CustomerResult> customers) =>
-        
         [.. customers.Select(c => new CustomerResponse(c.Id, c.Name, c.ContactName, c.ContactEmail, c.Projects.ToContract()))];
     internal static CustomerDetailsResponse ToContract(this CustomerDetailsResult c) => new(c.Id, c.Name, c.ContactName, c.ContactEmail, c.Projects.ToContract(),
         [.. c.People.Select(p => new CustomerPersonResponse(p.MembershipId, p.Name, p.Email, p.Role.ToContract(), p.Projects.ToContract()))]);
@@ -50,6 +55,15 @@ public static class Mapping
     internal static List<InvitationResponse> ToContract(this List<InvitationResult> invitations) => [.. invitations.Select(i => i.ToContract())];
     internal static InvitationPreviewResponse ToContract(this InvitationPreview p) =>
         new(p.OrganizationName, p.InvitedBy, p.Email, p.Role.ToContract(), p.CustomerName, p.ExpiresAt);
+
+    // Requests for extra work
+    public static RequestState ToContract(this RequestStatus status) => Enum.Parse<RequestState>(status.ToString());
+    public static RequestOrigin ToContract(this RequestSource source) => Enum.Parse<RequestOrigin>(source.ToString());
+    internal static List<RequestResponse> ToContract(this List<RequestResult> requests) => [.. requests.Select(r =>
+        new RequestResponse(r.Id, r.Title, r.Status.ToContract(), r.ProjectId, r.ProjectName, r.CustomerName, r.CreatedBy, r.CreatedAt))];
+    internal static RequestDetailsResponse ToContract(this RequestDetailsResult d) => new(d.Request.Id, d.Request.Title, d.Request.Status.ToContract(),
+        d.Request.ProjectId, d.Request.ProjectName, d.Request.CustomerName, d.Request.CreatedBy, d.Request.CreatedAt, d.Details, d.Source?.ToContract(),
+        [.. d.Files.Select(f => new RequestFileResponse(f.Id, f.Name, f.Size, f.CustomerCanSee, f.AddedBy, f.AddedAt))], d.CanAddFiles);
 
     // Projects
     internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);

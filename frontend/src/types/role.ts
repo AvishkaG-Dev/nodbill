@@ -14,4 +14,6 @@ export const roleNames: Record<Role, string> = {
 // These only decide what to show. The API checks every request again.
 export const isCustomer = (role: Role) => role === 'customerApprover' || role === 'customerMember'
 export const canManageProjects = (role: Role) => role === 'owner' || role === 'admin' || role === 'manager'
+/** Customers ask for work themselves. Managers write down what a customer asked for. */
+export const canRequestWork = (role: Role) => canManageProjects(role) || isCustomer(role)
 export const seesAllProjects = (role: Role) => role === 'owner' || role === 'admin'

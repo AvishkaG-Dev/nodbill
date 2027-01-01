@@ -3,6 +3,7 @@ using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Requests;
 using Nodbill.Domain.Users;
 
 namespace Nodbill.Application.Abstractions.Persistence;
@@ -15,6 +16,8 @@ public interface INodbillDb
     DbSet<Membership> Memberships { get; }
     DbSet<Project> Projects { get; }
     DbSet<ProjectAccess> ProjectAccess { get; }
+    DbSet<ChangeRequest> ChangeRequests { get; }
+    DbSet<RequestFile> RequestFiles { get; }
     DbSet<Invitation> Invitations { get; }
     DbSet<AuditEvent> AuditEvents { get; }
 

@@ -3,6 +3,8 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 export const inputStyle =
   'min-h-12 w-full rounded-xl border border-edge bg-surface px-3 text-ink aria-invalid:border-bad'
 
+export const fileInputStyle = `${inputStyle} py-2 file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-edge file:bg-quiet file:px-3 file:py-1 file:text-ink`
+
 interface Props {
   label: string
   help?: string | undefined

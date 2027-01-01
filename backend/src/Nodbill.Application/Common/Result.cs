@@ -1,6 +1,6 @@
 namespace Nodbill.Application.Common;
 
-public enum ErrorKind { NotAvailable, NotAllowed, Invalid, Conflict, InvitationEnded, WrongPerson, EmailMissing, EmailNotReady, EmailFailed }
+public enum ErrorKind { NotAvailable, NotAllowed, Invalid, Conflict, InvitationEnded, WrongPerson, EmailMissing, EmailNotReady, EmailFailed, FilesNotReady }
 
 public record Error(ErrorKind Kind, string Message)
 {

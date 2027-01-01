@@ -48,16 +48,17 @@ backend/
             NodbillApi.cs      Registration, health checks
             Program.cs         Startup and the order of the middleware
         Nodbill.Application/
-            Abstractions/      Identity, Messaging, Persistence
+            Abstractions/      Identity, Messaging, Persistence, Storage
             Authorization/     Who may open what
             Common/            Result, AuditLog
-            Features/          Customers, Invitations, Organizations, People, Projects, Users
+            Features/          Customers, Invitations, Organizations, People, Projects, Requests, Users
             DependencyInjection.cs
-        Nodbill.Contracts/     Common, Customers, Organizations, Projects, Users
-        Nodbill.Domain/        Common, Customers, Organizations, Projects, Users
+        Nodbill.Contracts/     Common, Customers, Organizations, Projects, Requests, Users
+        Nodbill.Domain/        Common, Customers, Organizations, Projects, Requests, Users
         Nodbill.Infrastructure/
             Messaging/
             Persistence/       Configurations, Migrations
+            Storage/           Private files
     tests/
         Nodbill.ArchitectureTests/
         Nodbill.IntegrationTests/

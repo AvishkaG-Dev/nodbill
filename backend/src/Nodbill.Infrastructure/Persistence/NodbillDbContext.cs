@@ -9,6 +9,7 @@ using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Requests;
 using Nodbill.Domain.Users;
 using Npgsql;
 
@@ -30,6 +31,8 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<ProjectAccess> ProjectAccess => Set<ProjectAccess>();
+    public DbSet<ChangeRequest> ChangeRequests => Set<ChangeRequest>();
+    public DbSet<RequestFile> RequestFiles => Set<RequestFile>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
@@ -79,8 +82,12 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
         }
     }
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder builder) =>
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    {
         builder.Properties<Role>().HaveConversion<string>().HaveMaxLength(30);
+        builder.Properties<RequestStatus>().HaveConversion<string>().HaveMaxLength(30);
+        builder.Properties<RequestSource>().HaveConversion<string>().HaveMaxLength(30);
+    }
 
     protected override void OnModelCreating(ModelBuilder model)
     {

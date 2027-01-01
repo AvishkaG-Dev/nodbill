@@ -18,7 +18,7 @@ public static class NodbillApi
     public static void AddNodbill(this WebApplicationBuilder builder)
     {
         builder.Services.AddApplication();
-        builder.Services.AddInfrastructure(builder.Environment.IsDevelopment() ? Path.GetFullPath("../../../.local/mail", builder.Environment.ContentRootPath) : null);
+        builder.Services.AddInfrastructure(builder.Environment.IsDevelopment() ? Path.GetFullPath("../../../.local", builder.Environment.ContentRootPath) : null);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<ICurrentActor, CurrentActor>();
         builder.Services.AddProblemDetails();
