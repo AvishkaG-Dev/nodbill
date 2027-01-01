@@ -1,5 +1,5 @@
-using Nodbill.Api.Endpoints;
-using Nodbill.Application.Features.Organizations;
+using Nodbill.Api.Controllers;
+using Nodbill.Application.Features.Invitations;
 using Nodbill.Contracts.Common;
 using Nodbill.Domain.Organizations;
 
@@ -10,10 +10,10 @@ public class InvitationSecretTests
     [Fact]
     public void A_new_secret_reads_back_to_the_same_hash()
     {
-        var agency = Guid.NewGuid();
+        var organization = Guid.NewGuid();
         var (secret, hash) = InvitationSecret.Create();
-        Assert.True(InvitationSecret.TryRead($"{agency:N}.{secret}", out var readAgency, out var readHash));
-        Assert.Equal(agency, readAgency);
+        Assert.True(InvitationSecret.TryRead($"{organization:N}.{secret}", out var readOrganization, out var readHash));
+        Assert.Equal(organization, readOrganization);
         Assert.Equal(hash, readHash);
     }
 

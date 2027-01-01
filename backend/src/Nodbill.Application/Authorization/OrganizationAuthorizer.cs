@@ -3,15 +3,18 @@ using Nodbill.Application.Abstractions.Persistence;
 
 namespace Nodbill.Application.Authorization;
 
-/// <summary>Opens an agency for the current person. Reads the membership every time, so removal works at once.</summary>
-public class OrganizationAuthorizer(UserDirectory users, INodbillDb db, AccessScope scope)
+/// <summary>Opens an organization for the current person. Reads the membership every time, so removal works at once.</summary>
+public class OrganizationAuthorizer(INodbillDb db, UserContext user)
 {
     public async Task<bool> OpenAsync(Guid organizationId, CancellationToken ct)
     {
-        var user = await users.ResolveAsync(ct);
-        scope.OrganizationId = organizationId;
-        scope.Membership = await db.Memberships.AsNoTracking().Include(x => x.Organization).Include(x => x.Customer)
-            .SingleOrDefaultAsync(x => x.OrganizationId == organizationId && x.UserId == user.Id && x.RemovedAt == null, ct);
-        return scope.Membership is not null;
+        user.UseOrganization(organizationId);
+        var membership = await db.Memberships.AsNoTracking()
+            .Include(m => m.Organization)
+            .Include(m => m.Customer)
+            .SingleOrDefaultAsync(m => m.OrganizationId == organizationId && m.UserId == user.UserId && m.RemovedAt == null, ct);
+        if (membership is null) return false;
+        user.SetMembership(membership);
+        return true;
     }
 }

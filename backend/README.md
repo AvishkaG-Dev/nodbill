@@ -6,12 +6,14 @@
 | `Nodbill.Application` | Use cases and access checks. Uses EF Core queries through `INodbillDb` |
 | `Nodbill.Infrastructure` | PostgreSQL, migrations, sending invitations |
 | `Nodbill.Contracts` | Request and response shapes |
-| `Nodbill.Api` | Endpoints, Entra token checks, error answers |
+| `Nodbill.Api` | Controllers, Entra token checks, error answers |
 | `tests/Nodbill.TestHost` | The real API with test people instead of Entra. Never deploy it |
 
 ## Access, checked twice
 
-1. `OrganizationAuthorizer` reads the membership on every request, and `ProjectAuthorizer.VisibleProjects()` is the only project query use cases start from.
+After sign-in, `UseUserContext` loads the person. Any service can then ask for `IUserContext`: the person, their open organization and their role.
+
+1. Every query is limited to the open organization by a global filter in `NodbillDbContext`. Reading across organizations needs `IgnoreQueryFilters()`, used only for a person's own memberships and invitations. `OrganizationAuthorizer` reads the membership on every request, and `ProjectAuthorizer.VisibleProjects()` is the only project query services start from.
 2. PostgreSQL row-level security repeats the same rules. The API signs in as `nodbill_app`, which cannot switch them off. Only migrations and commands use `nodbill_owner`.
 
 ## Database
@@ -48,5 +50,7 @@ dotnet run --project src/Nodbill.Api -- create-organization "My Organization" ow
 In development, invitation emails are saved in `.local/mail`, which Git ignores. Outside development, invitations are refused until email is added in Step 3.
 
 API page, in development only: https://localhost:7080/swagger or http://localhost:5080/swagger. For HTTPS, run `dotnet dev-certs https --trust` once. To sign in there, see part 3 of `docs/entra-setup.md`.
+
+Unexpected errors: `GlobalExceptionHandler` logs the full error and answers with a short message and a `traceId`. Search the log for that ID to find the error.
 
 Health: `/health/live` and `/health/ready`.

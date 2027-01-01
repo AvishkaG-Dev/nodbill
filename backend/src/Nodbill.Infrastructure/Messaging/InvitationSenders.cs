@@ -19,6 +19,6 @@ internal sealed class FolderInvitationSender(string folder, IConfiguration confi
     {
         Directory.CreateDirectory(folder);
         await File.WriteAllTextAsync(Path.Combine(folder, $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.txt"),
-            $"To: {email.To}\nSubject: {email.InvitedBy} invited you to {email.AgencyName}\n\n{email.Link(config["App:PublicOrigin"]!)}\n", ct);
+            $"To: {email.To}\nSubject: {email.InvitedBy} invited you to {email.OrganizationName}\n\n{email.Link(config["App:PublicOrigin"]!)}\n", ct);
     }
 }

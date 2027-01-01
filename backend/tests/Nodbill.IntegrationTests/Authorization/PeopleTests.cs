@@ -162,7 +162,7 @@ public class PeopleTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task Staff_can_work_for_two_agencies()
+    public async Task Staff_can_work_for_two_organizations()
     {
         var client = await Join("both", "teamMember", null, Seed.LoyaltyApp);
         (await Accept(client, await api.InviteAsync(api.As("nina"), Seed.Redwood, "both@example.com", "manager", null, Seed.EmailCampaign))).EnsureSuccessStatusCode();
@@ -171,7 +171,7 @@ public class PeopleTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task Invitations_cannot_reach_into_another_agency()
+    public async Task Invitations_cannot_reach_into_another_organization()
     {
         var nina = api.As("nina");
         foreach (var body in new object[]

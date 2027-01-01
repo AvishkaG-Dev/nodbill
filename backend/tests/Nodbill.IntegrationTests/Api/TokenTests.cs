@@ -55,7 +55,7 @@ public class TokenTests(ApiFixture api) : IClassFixture<ApiFixture>
 
     /// <summary>A live API must not publish its list of endpoints.</summary>
     [Theory, InlineData("Development", true), InlineData("Production", false)]
-    public async Task Swagger_is_only_in_development(string environment, bool visible)
+    public async Task The_product_needs_sign_in_and_shows_swagger_only_in_development(string environment, bool visible)
     {
         using var product = new WebApplicationFactory<Nodbill.Api.ProductMarker>().WithWebHostBuilder(b => b.UseEnvironment(environment)
             .UseSetting("ConnectionStrings:App", api.AppConnection).UseSetting("ConnectionStrings:Owner", api.OwnerConnection)
@@ -63,6 +63,8 @@ public class TokenTests(ApiFixture api) : IClassFixture<ApiFixture>
             .UseSetting("AzureAd:ClientId", Guid.NewGuid().ToString()).UseSetting("Spa:ClientId", Guid.NewGuid().ToString()));
         foreach (var path in new[] { "/swagger/index.html", "/openapi/v1.json" })
             Assert.Equal(visible, (await product.CreateClient().GetAsync(path)).IsSuccessStatusCode);
+        // The product has its own list of middleware steps, so check them here as well.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await product.CreateClient().GetAsync("/api/v1/me")).StatusCode);
     }
 
     private async Task<HttpStatusCode> Status(string token) => (await api.WithToken(token).GetAsync("/api/v1/me")).StatusCode;

@@ -1,11 +1,11 @@
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Nodbill.Application.Common;
 
 namespace Nodbill.Api.ErrorHandling;
 
 internal static class Problems
 {
-    public static ProblemHttpResult ToProblem(this Error error)
+    public static ObjectResult ToProblem(this Error error)
     {
         var (status, type) = error.Kind switch
         {
@@ -19,12 +19,18 @@ internal static class Problems
             ErrorKind.EmailNotReady => (503, "email-not-ready"),
             _ => throw new InvalidOperationException($"No status for {error.Kind}."),
         };
-        return TypedResults.Problem(statusCode: status, title: error.Message, type: type);
+        return new ObjectResult(new ProblemDetails { Status = status, Title = error.Message, Type = type })
+        {
+            StatusCode = status, ContentTypes = { "application/problem+json" },
+        };
     }
 
-    public static Results<Ok<TResponse>, ProblemHttpResult> ToOk<T, TResponse>(this Result<T> result, Func<T, TResponse> map) =>
-        result.Error is { } error ? error.ToProblem() : TypedResults.Ok(map(result.Value!));
+    public static ActionResult<TResponse> ToOk<T, TResponse>(this Result<T> result, Func<T, TResponse> map) =>
+        result.Error is { } error ? error.ToProblem() : new OkObjectResult(map(result.Value!));
 
-    public static Results<NoContent, ProblemHttpResult> ToNoContent(this Result<Done> result) =>
-        result.Error is { } error ? error.ToProblem() : TypedResults.NoContent();
+    public static ActionResult<TResponse> ToCreated<T, TResponse>(this Result<T> result, Func<T, TResponse> map) =>
+        result.Error is { } error ? error.ToProblem() : new ObjectResult(map(result.Value!)) { StatusCode = StatusCodes.Status201Created };
+
+    public static ActionResult ToNoContent(this Result<Done> result) =>
+        result.Error is { } error ? error.ToProblem() : new NoContentResult();
 }

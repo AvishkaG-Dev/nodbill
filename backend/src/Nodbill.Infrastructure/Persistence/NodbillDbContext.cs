@@ -1,7 +1,9 @@
+using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Nodbill.Application.Abstractions.Persistence;
+using Nodbill.Application.Authorization;
 using Nodbill.Application.Common;
 using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
@@ -12,8 +14,15 @@ using Npgsql;
 
 namespace Nodbill.Infrastructure.Persistence;
 
-public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options) : DbContext(options), INodbillDb
+/// <param name="user">
+/// The API always passes it, and every query is then limited to the open organization.
+/// Only migrations, commands and tests leave it out: they use the owner connection and see every organization.
+/// </param>
+public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options, UserContext? user = null) : DbContext(options), INodbillDb
 {
+    private bool SeesEveryOrganization => user is null;
+    private Guid? CurrentOrganizationId => user?.FilterOrganizationId;
+
     public DbSet<User> Users => Set<User>();
     public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
     public DbSet<Organization> Organizations => Set<Organization>();
@@ -76,12 +85,22 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.ApplyConfigurationsFromAssembly(typeof(NodbillDbContext).Assembly);
-        foreach (var entity in model.Model.GetEntityTypes())
+        foreach (var entity in model.Model.GetEntityTypes().ToList())
         {
             entity.SetTableName(Snake(entity.GetTableName()!));
             foreach (var property in entity.GetProperties()) property.SetColumnName(Snake(property.Name));
+            // The global filter. It finds the tables itself, so a new one cannot be forgotten.
+            if (entity.FindProperty(OrganizationKey) is not null)
+                FilterMethod.MakeGenericMethod(entity.ClrType).Invoke(this, [model]);
         }
     }
+
+    private const string OrganizationKey = "OrganizationId";
+    private static readonly MethodInfo FilterMethod = typeof(NodbillDbContext).GetMethod(nameof(FilterByOrganization), BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    /// <summary>Outside an organization this returns nothing. To read across organizations on purpose, use IgnoreQueryFilters.</summary>
+    private void FilterByOrganization<T>(ModelBuilder model) where T : class =>
+        model.Entity<T>().HasQueryFilter(e => SeesEveryOrganization || EF.Property<Guid>(e, OrganizationKey) == CurrentOrganizationId);
 
     private static string Snake(string name) => WordStart().Replace(name, "_$0").ToLowerInvariant();
 

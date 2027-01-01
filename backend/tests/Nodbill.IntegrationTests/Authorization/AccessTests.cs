@@ -10,7 +10,7 @@ namespace Nodbill.IntegrationTests.Authorization;
 public class AccessTests(ApiFixture api) : IClassFixture<ApiFixture>
 {
     [Fact]
-    public async Task Alex_signs_in_once_and_has_two_agencies_and_kim_has_none()
+    public async Task Alex_signs_in_once_and_has_two_organizations_and_kim_has_none()
     {
         Assert.Equal(["Northpine Agency", "Redwood Digital"], await Names(api.As("alex"), "/api/v1/me", "organizations"));
         Assert.Equal(["Northpine Agency"], await Names(api.As("dana"), "/api/v1/me", "organizations"));
@@ -20,7 +20,7 @@ public class AccessTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
-    public async Task An_agency_is_hidden_from_everyone_outside_it()
+    public async Task An_organization_is_hidden_from_everyone_outside_it()
     {
         foreach (var path in new[] { "", "/projects", $"/projects/{Seed.StoreRefresh}", "/people", "/customers", "/invitations" })
         {
@@ -29,7 +29,7 @@ public class AccessTests(ApiFixture api) : IClassFixture<ApiFixture>
             Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
             Assert.Equal(await Body(missing), await Body(hidden));
         }
-        // The right project in the wrong agency.
+        // The right project in the wrong organization.
         Assert.Equal(HttpStatusCode.NotFound, (await api.As("alex").GetAsync(Org(Seed.Redwood, $"/projects/{Seed.StoreRefresh}"))).StatusCode);
     }
 

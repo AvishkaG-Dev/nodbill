@@ -1,0 +1,57 @@
+using Nodbill.Application.Features.Customers;
+using Nodbill.Application.Features.Invitations;
+using Nodbill.Application.Features.Organizations;
+using Nodbill.Application.Features.People;
+using Nodbill.Application.Features.Projects;
+using Nodbill.Application.Features.Users;
+using Nodbill.Contracts.Common;
+using Nodbill.Contracts.Customers;
+using Nodbill.Contracts.Organizations;
+using Nodbill.Contracts.Projects;
+using Nodbill.Contracts.Users;
+using Nodbill.Domain.Organizations;
+
+namespace Nodbill.Api.Controllers;
+
+/// <summary>Turns requests into service input, and results into responses. It only copies values: no rules here.</summary>
+public static class Mapping
+{
+    // Role names must match on both sides. A unit test checks that they do.
+    public static UserRole ToContract(this Role role) => Enum.Parse<UserRole>(role.ToString());
+    public static Role ToDomain(this UserRole role) => Enum.Parse<Role>(role.ToString());
+
+    // Requests
+    internal static SendInvitationCommand ToCommand(this SendInvitationRequest r) =>
+        new(r.Email ?? "", r.Role.ToDomain(), r.CustomerId, [.. r.ProjectIds ?? []]);
+    internal static GrantAccessCommand ToCommand(this GrantAccessRequest r, Guid projectId) => new(projectId, [.. r.MembershipIds ?? []]);
+
+    // The signed-in person
+    internal static MeResponse ToContract(this MeResult me) =>
+        new(me.Id, me.Name, me.Email, [.. me.Organizations.Select(o => new MyOrganization(o.Id, o.Name, o.Role.ToContract()))]);
+    internal static List<MyInvitationResponse> ToContract(this List<MyInvitation> invitations) =>
+        [.. invitations.Select(i => new MyInvitationResponse(i.Id, i.OrganizationName, i.InvitedBy, i.Role.ToContract(), i.CustomerName, i.ExpiresAt))];
+
+    // Organizations and their people
+    internal static OrganizationResponse ToContract(this OrganizationResult o) =>
+        new(o.Id, o.Name, o.Role.ToContract(), o.CustomerName, o.ProjectCount);
+    internal static List<PersonResponse> ToContract(this List<PersonResult> people) =>
+        [.. people.Select(p => new PersonResponse(p.MembershipId, p.Name, p.Email, p.Role.ToContract(), p.CustomerName, p.Projects.ToContract(), p.CanChange))];
+    internal static List<CustomerResponse> ToContract(this List<CustomerResult> customers) =>
+        [.. customers.Select(c => new CustomerResponse(c.Id, c.Name, c.Projects.ToContract()))];
+
+    // Invitations
+    internal static InvitationResponse ToContract(this InvitationResult i) => new(i.Id, i.Email, i.Role.ToContract(), i.CustomerName, i.ExpiresAt);
+    internal static List<InvitationResponse> ToContract(this List<InvitationResult> invitations) => [.. invitations.Select(i => i.ToContract())];
+    internal static InvitationPreviewResponse ToContract(this InvitationPreview p) =>
+        new(p.OrganizationName, p.InvitedBy, p.Email, p.Role.ToContract(), p.CustomerName, p.ExpiresAt);
+
+    // Projects
+    internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);
+    internal static List<ProjectResponse> ToContract(this List<ProjectResult> projects) => [.. projects.Select(p => p.ToContract())];
+    internal static List<ProjectRefResponse> ToContract(this List<ProjectRef> projects) =>
+        [.. projects.Select(p => new ProjectRefResponse(p.Id, p.Name))];
+    internal static ProjectPeopleResponse ToContract(this ProjectPeopleResult r) =>
+        new([.. r.People.Select(p => new ProjectPersonResponse(p.MembershipId, p.Name, p.Role.ToContract(), p.SeesAllProjects, p.CanRemove))], r.CanAdd);
+    internal static List<CandidateResponse> ToContract(this List<CandidateResult> people) =>
+        [.. people.Select(c => new CandidateResponse(c.MembershipId, c.Name, c.Role.ToContract()))];
+}

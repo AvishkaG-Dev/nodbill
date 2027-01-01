@@ -19,11 +19,15 @@ export interface ApiError {
 
 export function toApiError(error: unknown): ApiError {
   if (error instanceof AxiosError) {
-    const body = error.response?.data as { type?: string; title?: string } | undefined
+    const body = error.response?.data as { type?: string; title?: string; traceId?: string } | undefined
     // Only messages with one of our own types are written for people.
     const isOurs = body?.type !== undefined && !body.type.startsWith('http')
     const status = error.response?.status
-    if (isOurs && body.title) return { status, type: body.type, message: body.title }
+    if (isOurs && body.title) {
+      // Unexpected errors carry an ID that finds them in the server log.
+      const message = body.traceId ? `${body.title} Reference: ${body.traceId}` : body.title
+      return { status, type: body.type, message }
+    }
     if (status === 429) return { status, type: undefined, message: 'Too many tries. Wait a minute, then try again.' }
     if (status === undefined) return { status, type: undefined, message: 'Nodbill could not be reached. Check your connection and try again.' }
     return { status, type: undefined, message: 'Something went wrong. Please try again.' }

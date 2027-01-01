@@ -3,7 +3,7 @@ using Nodbill.Domain.Users;
 
 namespace Nodbill.Domain.Organizations;
 
-/// <summary>A person's place in one agency.</summary>
+/// <summary>A person's place in one organization.</summary>
 public class Membership
 {
     public Guid Id { get; set; }
@@ -19,7 +19,7 @@ public class Membership
     /// <summary>When set, the person has no access. The row stays, so past work keeps its author.</summary>
     public DateTimeOffset? RemovedAt { get; set; }
 
-    /// <summary>Nobody changes themselves, so whoever makes a change always remains: an agency cannot lose its last owner.</summary>
+    /// <summary>Nobody changes themselves, so whoever makes a change always remains: an organization cannot lose its last owner.</summary>
     public bool CanChange(Guid membershipId, Role currentRole) => membershipId != Id && (currentRole != Role.Owner || Role == Role.Owner);
 
     /// <summary>Only an owner can make someone an owner.</summary>

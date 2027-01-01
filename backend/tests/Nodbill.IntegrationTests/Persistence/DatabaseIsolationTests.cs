@@ -9,21 +9,21 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
     [Theory]
     [InlineData("dana", 1, 3)] // Owner: all three.
     [InlineData("jo", 1, 2)]   // Not Booking site.
-    [InlineData("nina", 1, 0)] // Another agency's owner.
+    [InlineData("nina", 1, 0)] // Another organization's owner.
     [InlineData("nina", 2, 1)]
     [InlineData("alex", 2, 1)]
     [InlineData(null, 1, 0)]
-    public async Task Projects_follow_the_person(string? person, int agency, int expected)
+    public async Task Projects_follow_the_person(string? person, int organization, int expected)
     {
         var userId = person is null ? "" : await OwnerScalar($"SELECT id::text FROM users WHERE email LIKE '{person}@%'");
-        Assert.Equal(expected.ToString(), await AppScalar(userId, (agency == 1 ? Seed.Northpine : Seed.Redwood).ToString(), "SELECT count(*)::text FROM projects"));
+        Assert.Equal(expected.ToString(), await AppScalar(userId, (organization == 1 ? Seed.Northpine : Seed.Redwood).ToString(), "SELECT count(*)::text FROM projects"));
     }
 
     [Theory, InlineData("organizations"), InlineData("memberships"), InlineData("customers"), InlineData("projects"), InlineData("project_access"), InlineData("invitations"), InlineData("invitation_projects"), InlineData("audit_events")]
     public async Task With_nobody_signed_in_there_are_no_rows(string table) => Assert.Equal("0", await AppScalar("", "", $"SELECT count(*)::text FROM {table}"));
 
     [Fact]
-    public async Task Another_agency_cannot_be_written_to()
+    public async Task Another_organization_cannot_be_written_to()
     {
         var error = await Assert.ThrowsAsync<PostgresException>(() => AppScalar("", Seed.Redwood.ToString(),
             $"INSERT INTO customers (id, organization_id, name) VALUES (gen_random_uuid(), '{Seed.Northpine}', 'x') RETURNING name"));
@@ -43,9 +43,9 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal("", await AppScalar("", Seed.Redwood.ToString(), $"SELECT set_config('app.email', 'mine@example.com', false); {all}", last: true));
     }
 
-    /// <summary>Fails when someone adds an agency table and forgets its policy.</summary>
+    /// <summary>Fails when someone adds an organization table and forgets its policy.</summary>
     [Fact]
-    public async Task Every_agency_table_has_row_level_security() => Assert.Equal("", await OwnerScalar("""
+    public async Task Every_organization_table_has_row_level_security() => Assert.Equal("", await OwnerScalar("""
         SELECT coalesce(string_agg(c.relname, ', '), '') FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid
         WHERE c.relkind = 'r' AND a.attname = 'organization_id' AND NOT c.relrowsecurity
         """));

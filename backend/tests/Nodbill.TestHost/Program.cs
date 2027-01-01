@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Nodbill.Api;
 using Nodbill.Api.Authorization;
+using Nodbill.Api.Middleware;
 using Nodbill.Application.Abstractions.Messaging;
 using Nodbill.Contracts.Users;
 using Nodbill.Infrastructure;
@@ -32,7 +33,15 @@ builder.Services.AddSingleton<TestInbox>();
 builder.Services.Replace(ServiceDescriptor.Singleton<IInvitationSender>(s => s.GetRequiredService<TestInbox>()));
 
 var app = builder.Build();
-app.UseNodbill();
+// The same steps as the product's Program.cs, without Swagger.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UsePrivateResponses();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+app.UseUserContext();
+app.MapNodbill();
 var test = app.MapGroup("/api/test").AllowAnonymous();
 test.MapGet("/people", () => TestSignIn.People.Select(p => new { p.Key, p.Name, p.Email, p.About }));
 test.MapPost("/token/{key}", (string key) => TestSignIn.People.SingleOrDefault(p => p.Key == key) is { } person

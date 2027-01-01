@@ -6,7 +6,7 @@ using Nodbill.Domain.Users;
 
 namespace Nodbill.Infrastructure.Persistence.Configurations;
 
-// Every link inside an agency includes the agency ID, so a row can never point into another agency.
+// Every link inside an organization includes the organization ID, so a row can never point into another organization.
 
 internal class UserConfiguration : IEntityTypeConfiguration<User>
 {

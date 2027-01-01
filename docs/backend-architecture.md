@@ -25,11 +25,13 @@ GET http://localhost:5080/health/live returns a process health response. This st
 | Nodbill.Application | Domain | Use cases, validation, business permissions and ports |
 | Nodbill.Infrastructure | Application, Domain | Persistence, integrations and job processing |
 | Nodbill.Contracts | None | Versioned HTTP request and response shapes |
-| Nodbill.Api | Application, Contracts, Infrastructure | Endpoint mapping, token validation, middleware and dependency registration |
+| Nodbill.Api | Application, Contracts, Infrastructure | Controllers, token validation, middleware and dependency registration |
 
-Api references Infrastructure at startup to register implementations. Endpoints should depend on application use cases. Map transport types to application inputs explicitly. Keep HTTP, EF Core, Azure and Entra SDK types out of Domain. Use concrete handlers with dependency injection initially. Add a mediator only when needed.
+Api references Infrastructure at startup to register implementations. Controllers inherit `NodbillController`, call application services through their interfaces and contain no rules. `Controllers/Mapping.cs` holds all conversion between contracts and service types. `OrganizationAccessFilter` runs for every controller and checks membership whenever the address has `{orgId}`, so controllers configure nothing. Map transport types to application inputs explicitly. Keep HTTP, EF Core, Azure and Entra SDK types out of Domain. Each feature folder in Application has an interface, its service and its models, such as `ICustomerService`, `CustomerService` and `CustomerModels` (decided by the owner, 1 January 2027; this replaces one handler per use case). Register each pair in `Application/DependencyInjection.cs`. Add a mediator only when needed. Services read the person, organization and role from `IUserContext`, and never filter by organization themselves: the global filter in `NodbillDbContext` does it, and PostgreSQL row-level security repeats it.
 
-## Exact folder map
+## Folder map
+
+What exists today. Add a folder when its first file arrives, and keep the same shape.
 
 ```text
 backend/
@@ -37,116 +39,30 @@ backend/
     README.md
     src/
         Nodbill.Api/
-            Authentication/
-            Authorization/
-            Endpoints/
-                Approvals/
-                ChangeRequests/
-                Customers/
-                Documents/
-                Invoicing/
-                Me/
-                Organizations/
-                Projects/
-                Quotes/
-                TimeEntries/
-                WorkItems/
-            ErrorHandling/
-            Middleware/
-            Nodbill.Api.csproj
-            Program.cs
+            Authentication/    Entra token checks, current person
+            Authorization/     Access policy, organization access filter
+            Controllers/       NodbillController (base), one controller per resource, Mapping
+            ErrorHandling/     Service errors to HTTP answers, global exception handler
+            Middleware/        Private responses, rate limits, user context
+            Swagger/           Development only
+            NodbillApi.cs      Registration, health checks
+            Program.cs         Startup and the order of the middleware
         Nodbill.Application/
-            Abstractions/
-                Documents/
-                Identity/
-                Messaging/
-                Persistence/
-                Storage/
-            Authorization/
-            Features/
-                Approvals/
-                    DecideQuote/
-                ChangeRequests/
-                    Submit/
-                Customers/
-                Documents/
-                Invoicing/
-                    RecordExternalInvoice/
-                Organizations/
-                    AcceptInvitation/
-                Projects/
-                    GrantAccess/
-                Quotes/
-                    AskQuestion/
-                    Publish/
-                Reporting/
-                    GetProjectSummary/
-                TimeEntries/
-                Users/
-                    GetMe/
-                WorkItems/
-                    Complete/
-            Nodbill.Application.csproj
-        Nodbill.Contracts/
-            Approvals/
-            ChangeRequests/
-            Common/
-            Customers/
-            Documents/
-            Invoicing/
-            Nodbill.Contracts.csproj
-            Organizations/
-            Projects/
-            Quotes/
-            Reporting/
-            TimeEntries/
-            Users/
-            WorkItems/
-        Nodbill.Domain/
-            Approvals/
-            ChangeRequests/
-            Common/
-            Customers/
-            Documents/
-            Invoicing/
-            Nodbill.Domain.csproj
-            Organizations/
-            Projects/
-            Quotes/
-            TimeEntries/
-            Users/
-            WorkItems/
+            Abstractions/      Identity, Messaging, Persistence
+            Authorization/     Who may open what
+            Common/            Result, AuditLog
+            Features/          Customers, Invitations, Organizations, People, Projects, Users
+            DependencyInjection.cs
+        Nodbill.Contracts/     Common, Customers, Organizations, Projects, Users
+        Nodbill.Domain/        Common, Customers, Organizations, Projects, Users
         Nodbill.Infrastructure/
-            Auditing/
-            BackgroundJobs/
-            Documents/
-                Pdf/
             Messaging/
-                Resend/
-            Nodbill.Infrastructure.csproj
-            Persistence/
-                Configurations/
-                Migrations/
-                Outbox/
-                Queries/
-                Repositories/
-            Storage/
-                AzureBlob/
+            Persistence/       Configurations, Migrations
     tests/
         Nodbill.ArchitectureTests/
-            Dependencies/
-                ProjectReferenceTests.cs
-            Nodbill.ArchitectureTests.csproj
         Nodbill.IntegrationTests/
-            Api/
-            Authorization/
-            Nodbill.IntegrationTests.csproj
-            Persistence/
+        Nodbill.TestHost/      The real API with test people. Never deploy it
         Nodbill.UnitTests/
-            Application/
-            Domain/
-            Nodbill.UnitTests.csproj
-
 ```
 
 ## Where the first files go
@@ -158,7 +74,7 @@ Paths are relative to the named project under src. The names below describe futu
 | Api | Authentication/EntraAuthentication.cs | Register Microsoft.Identity.Web and validate API access tokens |
 | Api | Authentication/CurrentActor.cs | Adapt verified claims to the application identity interface |
 | Application | Abstractions/Identity/ICurrentActor.cs | Expose identity without HttpContext |
-| Application | Features/Users/GetMe/GetMeHandler.cs | Resolve internal profile and authorized organizations |
+| Application | Features/Users/UserService.cs | Resolve internal profile and authorized organizations |
 | Domain | Users/ExternalIdentity.cs | Associate a unique directory tenant and object ID pair with a user |
 | Domain | Organizations/Membership.cs | Represent the user’s role in one studio |
 | Domain | Projects/ProjectAccess.cs | Represent assigned project and decision authority |
@@ -173,8 +89,8 @@ Paths are relative to the named project under src. The names below describe futu
 **POST /api/v1/orgs/{orgId}/quotes/{quoteId}/decision**
 
 1. **Contracts/Approvals/DecideQuoteRequest.cs** contains decision, quote revision and optional comment. Never accept the actor, rate or total from the client.
-2. **Api/Endpoints/Approvals/DecideQuoteEndpoint.cs** requires a valid access token and delegated scope. Map the route, body, concurrency version and idempotency key to an application command.
-3. **Application/Features/Approvals/DecideQuote/** contains DecideQuoteCommand.cs, DecideQuoteValidator.cs and DecideQuoteHandler.cs. Recheck organization and project approval rights, load the current quote and coordinate the transaction.
+2. **Api/Controllers/QuoteDecisionsController.cs** requires a valid access token and delegated scope. Map the route, body, concurrency version and idempotency key to an application command.
+3. **Application/Features/Approvals/** contains IApprovalService.cs, ApprovalService.cs and ApprovalModels.cs. `DecideQuoteAsync` must recheck organization and project approval rights, load the current quote and coordinate the transaction.
 4. **Domain/Quotes/Quote.cs** enforces current-version and single-decision rules. **Domain/Approvals/Approval.cs** retains the accepted price, scope, actor and time. A decline preserves history and consumes no CR number.
 5. **Infrastructure/Persistence/** implements the application transaction and persistence interfaces. Allocate project numbering atomically. Commit the decision, one schedule adjustment, audit entry, idempotent result and outbox records together.
 6. **Infrastructure/BackgroundJobs/** renders the receipt after commit, stores it and sends notifications. Retry failures independently. A sleeping demo host needs a scheduled trigger before live use.

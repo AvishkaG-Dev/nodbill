@@ -7,6 +7,7 @@ namespace Nodbill.Api.Swagger;
 internal static class DevelopmentSwagger
 {
     private const string Scheme = "Microsoft";
+    private static readonly string[] TagOrder = ["Me", "Organizations", "People", "Customers", "Projects", "Project people", "Invitations", "Sign-in", "Health"];
 
     public static void AddDevelopmentSwagger(this WebApplicationBuilder builder)
     {
@@ -17,7 +18,7 @@ internal static class DevelopmentSwagger
             {
                 var signIn = context.ApplicationServices.GetRequiredService<SignInConfigResponse>();
                 document.Info = new OpenApiInfo { Title = "Nodbill API", Version = "v1" };
-                document.Tags = new HashSet<OpenApiTag>(new[] { "Sign-in", "Organization", "Projects", "Invitations", "Health" }.Select(name => new OpenApiTag { Name = name }));
+                document.Tags = new HashSet<OpenApiTag>(TagOrder.Select(name => new OpenApiTag { Name = name }));
                 document.Components ??= new OpenApiComponents();
                 document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
                 document.Components.SecuritySchemes[Scheme] = new OpenApiSecurityScheme
@@ -36,15 +37,10 @@ internal static class DevelopmentSwagger
                 document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(Scheme, document)] = [signIn.Scope!] }];
                 return Task.CompletedTask;
             });
-            options.AddOperationTransformer((operation, context, _) =>
-            {
-                operation.Tags = new HashSet<OpenApiTagReference> { new(Group(context.Description.RelativePath ?? ""), context.Document) };
-                return Task.CompletedTask;
-            });
         });
     }
 
-    /// <summary>Call before UseNodbill, which refuses anyone who is not signed in.</summary>
+    /// <summary>Call before UseAuthorization, which refuses anyone who is not signed in.</summary>
     public static void UseDevelopmentSwagger(this WebApplication app)
     {
         if (!app.Environment.IsDevelopment()) return;
@@ -59,11 +55,4 @@ internal static class DevelopmentSwagger
             options.OAuthUsePkce();
         });
     }
-
-    private static string Group(string path) =>
-        path.StartsWith("health") ? "Health"
-        : path.Contains("/invitations") ? "Invitations"
-        : path.Contains("/projects") ? "Projects"
-        : path.Contains("/orgs") ? "Organization"
-        : "Sign-in";
 }

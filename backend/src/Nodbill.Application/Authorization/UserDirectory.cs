@@ -5,10 +5,10 @@ using Nodbill.Domain.Users;
 
 namespace Nodbill.Application.Authorization;
 
-/// <summary>Finds the Nodbill person for the current sign-in, and creates one on the first visit.</summary>
-public class UserDirectory(INodbillDb db, AccessScope scope, ICurrentActor actor, TimeProvider clock)
+/// <summary>Finds the Nodbill person for the current sign-in, creates one on the first visit, and fills the user context.</summary>
+public class UserDirectory(INodbillDb db, UserContext context, ICurrentActor actor, TimeProvider clock)
 {
-    public async Task<User> ResolveAsync(CancellationToken ct)
+    public async Task SignInAsync(CancellationToken ct)
     {
         var user = await FindAsync(ct);
         if (user is null)
@@ -27,9 +27,7 @@ public class UserDirectory(INodbillDb db, AccessScope scope, ICurrentActor actor
             user.Email = actor.Email;
             await db.SaveChangesAsync(ct);
         }
-        scope.UserId = user.Id;
-        scope.Email = actor.Email;
-        return user;
+        context.SignIn(user, actor.Email);
     }
 
     private Task<User?> FindAsync(CancellationToken ct) => db.ExternalIdentities

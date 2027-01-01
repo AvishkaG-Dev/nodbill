@@ -3,7 +3,7 @@ using Nodbill.Application.Abstractions.Messaging;
 
 namespace Nodbill.TestHost;
 
-public record TestEmail(string To, string AgencyName, string InvitedBy, string Link);
+public record TestEmail(string To, string OrganizationName, string InvitedBy, string Link);
 
 /// <summary>Keeps invitations in memory, so tests can open them.</summary>
 public sealed class TestInbox(IConfiguration config) : IInvitationSender
@@ -14,7 +14,7 @@ public sealed class TestInbox(IConfiguration config) : IInvitationSender
 
     public Task SendAsync(InvitationEmail email, CancellationToken ct)
     {
-        _emails.Enqueue(new TestEmail(email.To, email.AgencyName, email.InvitedBy, email.Link(config["App:PublicOrigin"]!)));
+        _emails.Enqueue(new TestEmail(email.To, email.OrganizationName, email.InvitedBy, email.Link(config["App:PublicOrigin"]!)));
         return Task.CompletedTask;
     }
 }

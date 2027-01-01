@@ -23,15 +23,15 @@ public interface INodbillDb
     /// <summary>Saves and commits only when the work succeeds. An error result or exception rolls everything back.</summary>
     Task<Common.Result<T>> InTransactionAsync<T>(Func<Task<Common.Result<T>>> work, CancellationToken ct);
 
-    /// <summary>Makes people changes in one agency wait for each other. Use inside a transaction.</summary>
+    /// <summary>Makes people changes in one organization wait for each other. Use inside a transaction.</summary>
     Task LockOrganizationAsync(Guid organizationId, CancellationToken ct);
 
-    /// <summary>Invitations of one agency, locked so that one cannot be used twice. Use inside a transaction.</summary>
+    /// <summary>Invitations of one organization, locked so that one cannot be used twice. Use inside a transaction.</summary>
     IQueryable<Invitation> LockedInvitations(Guid organizationId);
 
     /// <summary>Adds a new person, or returns false if another request added the same identity first.</summary>
     Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct);
 
-    /// <summary>Saves a new agency and everything added with it, or returns false if its creator already has one.</summary>
+    /// <summary>Saves a new organization and everything added with it, or returns false if its creator already has one.</summary>
     Task<bool> TryAddOrganizationAsync(Organization organization, CancellationToken ct);
 }
