@@ -24,7 +24,7 @@ Menu names in the Microsoft portal change sometimes. If one differs, look for th
 1. **New registration**. Name: `Nodbill Web`. Platform: **Single-page application**. Redirect address: `http://localhost:5173/login`.
 2. Copy its **Application (client) ID**.
 3. **API permissions > Add > My APIs > Nodbill API**, tick `access_as_user`, then **Grant admin consent**.
-4. To sign in from the API page, open **Authentication** and add a second **Single-page application** address: `http://localhost:5080/swagger/oauth2-redirect.html`. Development only.
+4. To sign in from the API page, open **Authentication** and add two more **Single-page application** addresses: `https://localhost:7080/swagger/oauth2-redirect.html` and `http://localhost:5080/swagger/oauth2-redirect.html`. Development only.
 
 ## 4. Sign-in page
 

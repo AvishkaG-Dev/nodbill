@@ -47,6 +47,6 @@ dotnet run --project src/Nodbill.Api -- create-agency "My Agency" owner@example.
 
 In development, invitation emails are saved in `.local/mail`, which Git ignores. Outside development, invitations are refused until email is added in Step 3.
 
-API page, in development only: http://localhost:5080/swagger. To sign in there, see part 3 of `docs/entra-setup.md`.
+API page, in development only: https://localhost:7080/swagger or http://localhost:5080/swagger. For HTTPS, run `dotnet dev-certs https --trust` once. To sign in there, see part 3 of `docs/entra-setup.md`.
 
 Health: `/health/live` and `/health/ready`.
