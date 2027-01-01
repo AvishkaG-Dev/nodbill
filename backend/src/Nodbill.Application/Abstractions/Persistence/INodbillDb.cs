@@ -3,6 +3,7 @@ using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Quotes;
 using Nodbill.Domain.Requests;
 using Nodbill.Domain.Users;
 
@@ -18,6 +19,8 @@ public interface INodbillDb
     DbSet<ProjectAccess> ProjectAccess { get; }
     DbSet<ChangeRequest> ChangeRequests { get; }
     DbSet<RequestFile> RequestFiles { get; }
+    DbSet<Quote> Quotes { get; }
+    DbSet<QuoteDraft> QuoteDrafts { get; }
     DbSet<Invitation> Invitations { get; }
     DbSet<AuditEvent> AuditEvents { get; }
 

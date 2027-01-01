@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { PeopleTable } from '@/components/common/people-table'
 import { StatusLabel } from '@/components/common/status-label'
-import { formatDate } from '@/lib/utils'
+import { formatDate, formatMoney } from '@/lib/utils'
 import type { RequestStatus, WorkRequest } from '../types/request.types'
 
-export const statusNames: Record<RequestStatus, string> = { submitted: 'Submitted' }
+export const statusNames: Record<RequestStatus, string> = { submitted: 'Submitted', estimating: 'Estimating', awaitingDecision: 'Awaiting decision' }
 
 interface Props {
   organizationId: string
@@ -21,6 +21,7 @@ export function RequestTable({ organizationId, requests, show }: Props) {
       ...(show === 'project' ? [{ title: 'Project', cell: (request: WorkRequest) => <span className="wrap-anywhere">{request.projectName}</span> }] : []),
       { title: 'Sent', cell: (request) => formatDate(request.createdAt) },
       { title: 'Status', cell: (request) => <StatusLabel tone="wait">{statusNames[request.status]}</StatusLabel> },
+      ...(requests.some((request) => request.amount !== null) ? [{ title: 'Amount', cell: (request: WorkRequest) => (request.amount === null ? 'No price yet' : formatMoney(request.amount, request.currency ?? '')) }] : []),
     ]} />
   )
 }

@@ -7,6 +7,7 @@ using Nodbill.Application.Features.Invitations;
 using Nodbill.Application.Features.Organizations;
 using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
+using Nodbill.Application.Features.Quotes;
 using Nodbill.Application.Features.Requests;
 using Nodbill.Application.Features.Users;
 
@@ -32,5 +33,6 @@ public static class DependencyInjection
         services.AddScoped<IProjectService, ProjectService>();
         services.AddScoped<IProjectPeopleService, ProjectPeopleService>();
         services.AddScoped<IRequestService, RequestService>();
+        services.AddScoped<IQuoteService, QuoteService>();
     }
 }

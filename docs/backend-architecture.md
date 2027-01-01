@@ -51,10 +51,10 @@ backend/
             Abstractions/      Identity, Messaging, Persistence, Storage
             Authorization/     Who may open what
             Common/            Result, AuditLog
-            Features/          Customers, Invitations, Organizations, People, Projects, Requests, Users
+            Features/          Customers, Invitations, Organizations, People, Projects, Quotes, Requests, Users
             DependencyInjection.cs
-        Nodbill.Contracts/     Common, Customers, Organizations, Projects, Requests, Users
-        Nodbill.Domain/        Common, Customers, Organizations, Projects, Requests, Users
+        Nodbill.Contracts/     Common, Customers, Organizations, Projects, Quotes, Requests, Users
+        Nodbill.Domain/        Common, Customers, Organizations, Projects, Quotes, Requests, Users
         Nodbill.Infrastructure/
             Messaging/
             Persistence/       Configurations, Migrations

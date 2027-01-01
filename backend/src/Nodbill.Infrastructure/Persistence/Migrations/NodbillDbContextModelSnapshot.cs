@@ -379,6 +379,135 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.ToTable("project_access");
                 });
 
+            modelBuilder.Entity("Nodbill.Domain.Quotes.Quote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AddedWorkingDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("added_working_days");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("hourly_rate");
+
+                    b.Property<decimal>("Hours")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("hours");
+
+                    b.Property<string>("Included")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("included");
+
+                    b.Property<string>("NotIncluded")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("not_included");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("SentByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sent_by_user_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("OrganizationId", "Id");
+
+                    b.HasIndex("SentByUserId");
+
+                    b.HasIndex("OrganizationId", "RequestId");
+
+                    b.HasIndex("RequestId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("quotes", t =>
+                        {
+                            t.HasCheckConstraint("ck_quotes_total", "total = round(hours * hourly_rate, 2) AND total > 0 AND added_working_days >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Quotes.QuoteDraft", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<int>("AddedWorkingDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("added_working_days");
+
+                    b.Property<decimal>("Hours")
+                        .HasPrecision(8, 2)
+                        .HasColumnType("numeric(8,2)")
+                        .HasColumnName("hours");
+
+                    b.Property<string>("Included")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("included");
+
+                    b.Property<string>("NotIncluded")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("not_included");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid>("Revision")
+                        .HasColumnType("uuid")
+                        .HasColumnName("revision");
+
+                    b.HasKey("RequestId");
+
+                    b.HasIndex("OrganizationId", "RequestId");
+
+                    b.ToTable("quote_drafts");
+                });
+
             modelBuilder.Entity("Nodbill.Domain.Requests.ChangeRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -670,6 +799,38 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.Navigation("Membership");
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Quotes.Quote", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Users.User", "SentBy")
+                        .WithMany()
+                        .HasForeignKey("SentByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Requests.ChangeRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "RequestId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Request");
+
+                    b.Navigation("SentBy");
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Quotes.QuoteDraft", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Requests.ChangeRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "RequestId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("Nodbill.Domain.Requests.ChangeRequest", b =>

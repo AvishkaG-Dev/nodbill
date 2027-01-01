@@ -3,8 +3,9 @@ import { Link } from '@tanstack/react-router'
 import { StatusLabel } from '@/components/common/status-label'
 import { Card } from '@/components/ui/card'
 import { organizationQuery } from '@/features/organizations'
+import { RequestQuotes } from '@/features/quotes'
 import { formatDate } from '@/lib/utils'
-import { isCustomer } from '@/types/role'
+import { canManageProjects, isCustomer } from '@/types/role'
 import { RequestFiles } from '../components/RequestFiles'
 import { statusNames } from '../components/RequestTable'
 import { requestQuery } from '../queries/request.queries'
@@ -22,7 +23,8 @@ export function RequestPage({ organizationId, requestId }: { organizationId: str
       <h1 className="h1 mt-2 wrap-anywhere">{request.title}</h1>
       <p className="small mt-1 mb-2 text-muted">{request.customerName}, {request.projectName}</p>
       <StatusLabel tone="wait">{statusNames[request.status]}</StatusLabel>
-      {fromCustomer && <p className="mt-4">{organization.name} will reply with a price before any work starts.</p>}
+      {fromCustomer && request.status !== 'awaitingDecision' && <p className="mt-4">{organization.name} will reply with a price before any work starts.</p>}
+      <RequestQuotes organizationId={organizationId} requestId={requestId} customerName={request.customerName} canWrite={canManageProjects(organization.role)} estimating={request.status === 'estimating'} />
       <h2 className="h2 mt-8 mb-3">{fromCustomer ? 'What you asked for' : 'What they asked for'}</h2>
       <Card>
         <p className="whitespace-pre-line wrap-anywhere">{request.details || 'No more details.'}</p>

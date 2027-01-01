@@ -12,20 +12,25 @@ namespace Nodbill.Application.Features.Requests;
 
 public class RequestService(IUserContext user, ProjectAuthorizer access, INodbillDb db, IFileStore files, AuditLog audit, TimeProvider clock) : IRequestService
 {
-    private static readonly Expression<Func<ChangeRequest, RequestResult>> ToResult = r =>
-        new RequestResult(r.Id, r.Title, r.Status, r.ProjectId, r.Project.Name, r.Project.Customer.Name, r.CreatedBy.DisplayName, r.CreatedAt);
+    private Expression<Func<ChangeRequest, RequestResult>> ToResult()
+    {
+        var seesPrice = user.Role.SeesQuotePrices();
+        return r => new RequestResult(r.Id, r.Title, r.Status, r.ProjectId, r.Project.Name, r.Project.Customer.Name, r.CreatedBy.DisplayName, r.CreatedAt,
+            seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => (decimal?)q.Total).FirstOrDefault() : null,
+            seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => q.Currency).FirstOrDefault() : null);
+    }
 
-    public Task<List<RequestResult>> ListAsync(Guid? projectId, CancellationToken ct) => VisibleRequests()
+    public Task<List<RequestResult>> ListAsync(Guid? projectId, CancellationToken ct) => access.VisibleRequests()
         .Where(r => projectId == null || r.ProjectId == projectId)
         .OrderByDescending(r => r.CreatedAt)
-        .Select(ToResult)
+        .Select(ToResult())
         .ToListAsync(ct);
 
     public async Task<Result<RequestDetailsResult>> GetAsync(Guid requestId, CancellationToken ct)
     {
-        var request = await VisibleRequests().Where(r => r.Id == requestId).Select(ToResult).SingleOrDefaultAsync(ct);
+        var request = await access.VisibleRequests().Where(r => r.Id == requestId).Select(ToResult()).SingleOrDefaultAsync(ct);
         if (request is null) return Error.NotAvailable;
-        var more = await VisibleRequests().Where(r => r.Id == requestId).Select(r => new { r.Details, r.Source }).SingleAsync(ct);
+        var more = await access.VisibleRequests().Where(r => r.Id == requestId).Select(r => new { r.Details, r.Source }).SingleAsync(ct);
         var list = await VisibleFiles(requestId)
             .OrderBy(f => f.AddedAt)
             .Select(f => new RequestFileResult(f.Id, f.Name, f.Size, f.CustomerCanSee, f.AddedBy.DisplayName, f.AddedAt))
@@ -59,7 +64,7 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
 
     public async Task<Result<Guid>> AddFileAsync(AddFileCommand command, CancellationToken ct)
     {
-        var projectId = await VisibleRequests().Where(r => r.Id == command.RequestId).Select(r => (Guid?)r.ProjectId).SingleOrDefaultAsync(ct);
+        var projectId = await access.VisibleRequests().Where(r => r.Id == command.RequestId).Select(r => (Guid?)r.ProjectId).SingleOrDefaultAsync(ct);
         if (projectId is null) return Error.NotAvailable;
         if (!user.Role.CanRequestWork()) return Error.NotAllowed;
         var name = FileRules.CleanName(command.Name);
@@ -102,16 +107,10 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
     public async Task<Result<FileContent>> OpenFileAsync(Guid requestId, Guid fileId, CancellationToken ct)
     {
         // Checked again on every download, so access ends at once when a person is removed.
-        if (!await VisibleRequests().AnyAsync(r => r.Id == requestId, ct)) return Error.NotAvailable;
+        if (!await access.VisibleRequests().AnyAsync(r => r.Id == requestId, ct)) return Error.NotAvailable;
         var file = await VisibleFiles(requestId).AsNoTracking().SingleOrDefaultAsync(f => f.Id == fileId, ct);
         if (file is null || await files.OpenAsync(file.StorageKey, ct) is not { } content) return Error.NotAvailable;
         return new FileContent(content, file.Name, file.ContentType);
-    }
-
-    private IQueryable<ChangeRequest> VisibleRequests()
-    {
-        var projects = access.VisibleProjects();
-        return db.ChangeRequests.Where(r => projects.Any(p => p.Id == r.ProjectId));
     }
 
     private IQueryable<RequestFile> VisibleFiles(Guid requestId)

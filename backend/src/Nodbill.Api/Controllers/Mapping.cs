@@ -3,12 +3,14 @@ using Nodbill.Application.Features.Invitations;
 using Nodbill.Application.Features.Organizations;
 using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
+using Nodbill.Application.Features.Quotes;
 using Nodbill.Application.Features.Requests;
 using Nodbill.Application.Features.Users;
 using Nodbill.Contracts.Common;
 using Nodbill.Contracts.Customers;
 using Nodbill.Contracts.Organizations;
 using Nodbill.Contracts.Projects;
+using Nodbill.Contracts.Quotes;
 using Nodbill.Contracts.Requests;
 using Nodbill.Contracts.Users;
 using Nodbill.Domain.Organizations;
@@ -33,6 +35,9 @@ public static class Mapping
 
     internal static SubmitRequestCommand ToCommand(this SubmitRequestRequest r) =>
         new(r.ProjectId, r.Title, r.Details, r.Source is { } source ? Enum.Parse<RequestSource>(source.ToString()) : null);
+
+    internal static SaveDraftCommand ToCommand(this SaveQuoteDraftRequest r, Guid requestId) => new(requestId, r.Hours, r.AddedWorkingDays, r.Included, r.NotIncluded);
+    internal static SendQuoteCommand ToCommand(this SendQuoteRequest r, Guid requestId) => new(requestId, r.Revision, r.HourlyRate, r.Currency);
 
     // The signed-in person
     internal static MeResponse ToContract(this MeResult me) =>
@@ -60,10 +65,16 @@ public static class Mapping
     public static RequestState ToContract(this RequestStatus status) => Enum.Parse<RequestState>(status.ToString());
     public static RequestOrigin ToContract(this RequestSource source) => Enum.Parse<RequestOrigin>(source.ToString());
     internal static List<RequestResponse> ToContract(this List<RequestResult> requests) => [.. requests.Select(r =>
-        new RequestResponse(r.Id, r.Title, r.Status.ToContract(), r.ProjectId, r.ProjectName, r.CustomerName, r.CreatedBy, r.CreatedAt))];
+        new RequestResponse(r.Id, r.Title, r.Status.ToContract(), r.ProjectId, r.ProjectName, r.CustomerName, r.CreatedBy, r.CreatedAt, r.Amount, r.Currency))];
     internal static RequestDetailsResponse ToContract(this RequestDetailsResult d) => new(d.Request.Id, d.Request.Title, d.Request.Status.ToContract(),
         d.Request.ProjectId, d.Request.ProjectName, d.Request.CustomerName, d.Request.CreatedBy, d.Request.CreatedAt, d.Details, d.Source?.ToContract(),
         [.. d.Files.Select(f => new RequestFileResponse(f.Id, f.Name, f.Size, f.CustomerCanSee, f.AddedBy, f.AddedAt))], d.CanAddFiles);
+
+    // Quotes
+    internal static QuoteDraftResponse ToContract(this QuoteDraftResult d) => new(d.Hours, d.AddedWorkingDays, d.Included, d.NotIncluded, d.Revision,
+        d.HourlyRate, d.Currency, d.Total, d.NextVersion, d.Approvers);
+    internal static List<QuoteResponse> ToContract(this List<QuoteResult> quotes) => [.. quotes.Select(q => new QuoteResponse(q.Id, q.Version, q.Title, q.Included, q.NotIncluded,
+        q.Hours, q.HourlyRate, q.Currency, q.Total, q.AddedWorkingDays, q.SentBy, q.SentAt))];
 
     // Projects
     internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);

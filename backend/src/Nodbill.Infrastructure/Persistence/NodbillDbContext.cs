@@ -9,6 +9,7 @@ using Nodbill.Domain.Common;
 using Nodbill.Domain.Customers;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Quotes;
 using Nodbill.Domain.Requests;
 using Nodbill.Domain.Users;
 using Npgsql;
@@ -33,6 +34,8 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public DbSet<ProjectAccess> ProjectAccess => Set<ProjectAccess>();
     public DbSet<ChangeRequest> ChangeRequests => Set<ChangeRequest>();
     public DbSet<RequestFile> RequestFiles => Set<RequestFile>();
+    public DbSet<Quote> Quotes => Set<Quote>();
+    public DbSet<QuoteDraft> QuoteDrafts => Set<QuoteDraft>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 

@@ -4,6 +4,7 @@ using Nodbill.Application.Abstractions.Persistence;
 using Nodbill.Application.Common;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Requests;
 
 namespace Nodbill.Application.Authorization;
 
@@ -14,6 +15,13 @@ public class ProjectAuthorizer(INodbillDb db, IUserContext user)
     {
         var (membershipId, all) = (user.Membership.Id, user.Role.SeesAllProjects());
         return db.Projects.Where(p => all || db.ProjectAccess.Any(a => a.ProjectId == p.Id && a.MembershipId == membershipId));
+    }
+
+    /// <summary>A request follows its project.</summary>
+    public IQueryable<ChangeRequest> VisibleRequests()
+    {
+        var projects = VisibleProjects();
+        return db.ChangeRequests.Where(r => projects.Any(p => p.Id == r.ProjectId));
     }
 
     /// <summary>A project whose people the caller may change. "Not allowed" is used only if they can already see the project.</summary>
