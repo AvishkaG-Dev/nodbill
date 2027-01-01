@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { formatDate, formatMoney } from '@/lib/utils'
+import { ProjectTimeSection } from '../components/ProjectTimeSection'
 import { projectQuery } from '../queries/project.queries'
 
 export function ProjectOverviewPage({ organizationId, projectId }: { organizationId: string; projectId: string }) {
@@ -23,6 +24,7 @@ export function ProjectOverviewPage({ organizationId, projectId }: { organizatio
   }
   return (
     <>
+      <ProjectTimeSection organizationId={organizationId} projectId={projectId} />
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="h2">Details</h2>
         {project.canChange && <Button asChild variant="second" size="small"><Link to="/$organizationId/projects/$projectId/edit" params={{ organizationId, projectId }}>Change details</Link></Button>}

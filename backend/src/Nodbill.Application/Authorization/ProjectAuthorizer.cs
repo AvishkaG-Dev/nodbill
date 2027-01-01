@@ -24,6 +24,13 @@ public class ProjectAuthorizer(INodbillDb db, IUserContext user)
         return db.ChangeRequests.Where(r => projects.Any(p => p.Id == r.ProjectId));
     }
 
+    /// <summary>A customer sees only the tasks that were shared.</summary>
+    public IQueryable<ProjectTask> VisibleTasks()
+    {
+        var (projects, isCustomer) = (VisibleProjects(), user.Role.IsCustomer());
+        return db.Tasks.Where(t => projects.Any(p => p.Id == t.ProjectId) && (!isCustomer || t.CustomerCanSee));
+    }
+
     /// <summary>A project whose people the caller may change. "Not allowed" is used only if they can already see the project.</summary>
     public async Task<Result<Project>> ManagedProjectAsync(Guid projectId, CancellationToken ct)
     {

@@ -23,6 +23,8 @@ public interface INodbillDb
     DbSet<Quote> Quotes { get; }
     DbSet<QuoteDraft> QuoteDrafts { get; }
     DbSet<QuoteDecision> QuoteDecisions { get; }
+    DbSet<ProjectTask> Tasks { get; }
+    DbSet<TimeEntry> TimeEntries { get; }
     DbSet<InvoiceRecord> InvoiceRecords { get; }
     DbSet<OutboxMessage> OutboxMessages { get; }
     DbSet<Invitation> Invitations { get; }
@@ -38,6 +40,9 @@ public interface INodbillDb
 
     /// <summary>Invitations of one organization, locked so that one cannot be used twice. Use inside a transaction.</summary>
     IQueryable<Invitation> LockedInvitations(Guid organizationId);
+
+    /// <summary>The used hours of a project that shares them with its customer, without the people. Empty when it does not.</summary>
+    Task<decimal?> SharedHoursAsync(Guid projectId, CancellationToken ct);
 
     /// <summary>Takes waiting emails of every organization. Another server cannot take the same ones for five minutes.</summary>
     Task<List<OutboxMessage>> ClaimOutboxAsync(int count, DateTimeOffset now, CancellationToken ct);

@@ -51,7 +51,7 @@ test('AC1, AC3 and AC8 Alex asks with a file, Chris adds a team file', async ({ 
 
   const chris = await as(browser, 'Chris Hale')
   await chris.getByRole('link', { name: 'Requests' }).click()
-  await expect(chris.getByRole('heading', { name: 'Requests' })).toBeVisible()
+  await expect(chris.getByRole('heading', { name: 'Requests', exact: true })).toBeVisible()
   await shot(chris, 'requests')
   await check(chris)
   await phone(chris, 'phone-requests')

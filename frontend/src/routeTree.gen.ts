@@ -25,6 +25,7 @@ import { Route as AuthenticatedOrganizationIdProjectsRouteRouteImport } from './
 import { Route as AuthenticatedOrganizationIdCustomersIndexRouteImport } from './routes/_authenticated/$organizationId/customers/index'
 import { Route as AuthenticatedOrganizationIdCustomersCustomerIdRouteImport } from './routes/_authenticated/$organizationId/customers/$customerId'
 import { Route as AuthenticatedOrganizationIdInvoicingIndexRouteImport } from './routes/_authenticated/$organizationId/invoicing/index'
+import { Route as AuthenticatedOrganizationIdMyWorkIndexRouteImport } from './routes/_authenticated/$organizationId/my-work/index'
 import { Route as AuthenticatedOrganizationIdOverviewIndexRouteImport } from './routes/_authenticated/$organizationId/overview/index'
 import { Route as AuthenticatedOrganizationIdPortalIndexRouteImport } from './routes/_authenticated/$organizationId/portal/index'
 import { Route as AuthenticatedOrganizationIdProjectsIndexRouteImport } from './routes/_authenticated/$organizationId/projects/index'
@@ -32,10 +33,13 @@ import { Route as AuthenticatedOrganizationIdProjectsProjectIdRouteRouteImport }
 import { Route as AuthenticatedOrganizationIdProjectsNewRouteImport } from './routes/_authenticated/$organizationId/projects/new'
 import { Route as AuthenticatedOrganizationIdRequestsIndexRouteImport } from './routes/_authenticated/$organizationId/requests/index'
 import { Route as AuthenticatedOrganizationIdTeamIndexRouteImport } from './routes/_authenticated/$organizationId/team/index'
+import { Route as AuthenticatedOrganizationIdPortalProjectsProjectIdRouteImport } from './routes/_authenticated/$organizationId/portal/projects/$projectId'
 import { Route as AuthenticatedOrganizationIdProjectsProjectIdIndexRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/index'
+import { Route as AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/check-scope'
 import { Route as AuthenticatedOrganizationIdProjectsProjectIdEditRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/edit'
 import { Route as AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/extra-work'
 import { Route as AuthenticatedOrganizationIdProjectsProjectIdPeopleRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/people'
+import { Route as AuthenticatedOrganizationIdProjectsProjectIdTasksRouteImport } from './routes/_authenticated/$organizationId/projects/$projectId/tasks'
 import { Route as AuthenticatedOrganizationIdRequestsRequestIdIndexRouteImport } from './routes/_authenticated/$organizationId/requests/$requestId/index'
 import { Route as AuthenticatedOrganizationIdRequestsRequestIdPreviewRouteImport } from './routes/_authenticated/$organizationId/requests/$requestId/preview'
 import { Route as AuthenticatedOrganizationIdRequestsRequestIdQuoteRouteImport } from './routes/_authenticated/$organizationId/requests/$requestId/quote'
@@ -130,6 +134,12 @@ const AuthenticatedOrganizationIdInvoicingIndexRoute =
     path: '/invoicing/',
     getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
   } as any)
+const AuthenticatedOrganizationIdMyWorkIndexRoute =
+  AuthenticatedOrganizationIdMyWorkIndexRouteImport.update({
+    id: '/my-work/',
+    path: '/my-work/',
+    getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
+  } as any)
 const AuthenticatedOrganizationIdOverviewIndexRoute =
   AuthenticatedOrganizationIdOverviewIndexRouteImport.update({
     id: '/overview/',
@@ -172,10 +182,23 @@ const AuthenticatedOrganizationIdTeamIndexRoute =
     path: '/team/',
     getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
   } as any)
+const AuthenticatedOrganizationIdPortalProjectsProjectIdRoute =
+  AuthenticatedOrganizationIdPortalProjectsProjectIdRouteImport.update({
+    id: '/portal/projects/$projectId',
+    path: '/portal/projects/$projectId',
+    getParentRoute: () => AuthenticatedOrganizationIdRouteRoute,
+  } as any)
 const AuthenticatedOrganizationIdProjectsProjectIdIndexRoute =
   AuthenticatedOrganizationIdProjectsProjectIdIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () =>
+      AuthenticatedOrganizationIdProjectsProjectIdRouteRoute,
+  } as any)
+const AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute =
+  AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRouteImport.update({
+    id: '/check-scope',
+    path: '/check-scope',
     getParentRoute: () =>
       AuthenticatedOrganizationIdProjectsProjectIdRouteRoute,
   } as any)
@@ -197,6 +220,13 @@ const AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute =
   AuthenticatedOrganizationIdProjectsProjectIdPeopleRouteImport.update({
     id: '/people',
     path: '/people',
+    getParentRoute: () =>
+      AuthenticatedOrganizationIdProjectsProjectIdRouteRoute,
+  } as any)
+const AuthenticatedOrganizationIdProjectsProjectIdTasksRoute =
+  AuthenticatedOrganizationIdProjectsProjectIdTasksRouteImport.update({
+    id: '/tasks',
+    path: '/tasks',
     getParentRoute: () =>
       AuthenticatedOrganizationIdProjectsProjectIdRouteRoute,
   } as any)
@@ -237,14 +267,18 @@ export interface FileRoutesByFullPath {
   '/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/$organizationId/customers/': typeof AuthenticatedOrganizationIdCustomersIndexRoute
   '/$organizationId/invoicing/': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/$organizationId/my-work/': typeof AuthenticatedOrganizationIdMyWorkIndexRoute
   '/$organizationId/overview/': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/$organizationId/portal/': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/$organizationId/projects/': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/$organizationId/requests/': typeof AuthenticatedOrganizationIdRequestsIndexRoute
   '/$organizationId/team/': typeof AuthenticatedOrganizationIdTeamIndexRoute
+  '/$organizationId/portal/projects/$projectId': typeof AuthenticatedOrganizationIdPortalProjectsProjectIdRoute
+  '/$organizationId/projects/$projectId/check-scope': typeof AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute
   '/$organizationId/projects/$projectId/edit': typeof AuthenticatedOrganizationIdProjectsProjectIdEditRoute
   '/$organizationId/projects/$projectId/extra-work': typeof AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute
   '/$organizationId/projects/$projectId/people': typeof AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute
+  '/$organizationId/projects/$projectId/tasks': typeof AuthenticatedOrganizationIdProjectsProjectIdTasksRoute
   '/$organizationId/requests/$requestId/preview': typeof AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute
   '/$organizationId/requests/$requestId/quote': typeof AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute
   '/$organizationId/projects/$projectId/': typeof AuthenticatedOrganizationIdProjectsProjectIdIndexRoute
@@ -264,14 +298,18 @@ export interface FileRoutesByTo {
   '/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/$organizationId/customers': typeof AuthenticatedOrganizationIdCustomersIndexRoute
   '/$organizationId/invoicing': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/$organizationId/my-work': typeof AuthenticatedOrganizationIdMyWorkIndexRoute
   '/$organizationId/overview': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/$organizationId/portal': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/$organizationId/projects': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/$organizationId/requests': typeof AuthenticatedOrganizationIdRequestsIndexRoute
   '/$organizationId/team': typeof AuthenticatedOrganizationIdTeamIndexRoute
+  '/$organizationId/portal/projects/$projectId': typeof AuthenticatedOrganizationIdPortalProjectsProjectIdRoute
+  '/$organizationId/projects/$projectId/check-scope': typeof AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute
   '/$organizationId/projects/$projectId/edit': typeof AuthenticatedOrganizationIdProjectsProjectIdEditRoute
   '/$organizationId/projects/$projectId/extra-work': typeof AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute
   '/$organizationId/projects/$projectId/people': typeof AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute
+  '/$organizationId/projects/$projectId/tasks': typeof AuthenticatedOrganizationIdProjectsProjectIdTasksRoute
   '/$organizationId/requests/$requestId/preview': typeof AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute
   '/$organizationId/requests/$requestId/quote': typeof AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute
   '/$organizationId/projects/$projectId': typeof AuthenticatedOrganizationIdProjectsProjectIdIndexRoute
@@ -297,14 +335,18 @@ export interface FileRoutesById {
   '/_authenticated/$organizationId/projects/new': typeof AuthenticatedOrganizationIdProjectsNewRoute
   '/_authenticated/$organizationId/customers/': typeof AuthenticatedOrganizationIdCustomersIndexRoute
   '/_authenticated/$organizationId/invoicing/': typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  '/_authenticated/$organizationId/my-work/': typeof AuthenticatedOrganizationIdMyWorkIndexRoute
   '/_authenticated/$organizationId/overview/': typeof AuthenticatedOrganizationIdOverviewIndexRoute
   '/_authenticated/$organizationId/portal/': typeof AuthenticatedOrganizationIdPortalIndexRoute
   '/_authenticated/$organizationId/projects/': typeof AuthenticatedOrganizationIdProjectsIndexRoute
   '/_authenticated/$organizationId/requests/': typeof AuthenticatedOrganizationIdRequestsIndexRoute
   '/_authenticated/$organizationId/team/': typeof AuthenticatedOrganizationIdTeamIndexRoute
+  '/_authenticated/$organizationId/portal/projects/$projectId': typeof AuthenticatedOrganizationIdPortalProjectsProjectIdRoute
+  '/_authenticated/$organizationId/projects/$projectId/check-scope': typeof AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute
   '/_authenticated/$organizationId/projects/$projectId/edit': typeof AuthenticatedOrganizationIdProjectsProjectIdEditRoute
   '/_authenticated/$organizationId/projects/$projectId/extra-work': typeof AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute
   '/_authenticated/$organizationId/projects/$projectId/people': typeof AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute
+  '/_authenticated/$organizationId/projects/$projectId/tasks': typeof AuthenticatedOrganizationIdProjectsProjectIdTasksRoute
   '/_authenticated/$organizationId/requests/$requestId/preview': typeof AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute
   '/_authenticated/$organizationId/requests/$requestId/quote': typeof AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute
   '/_authenticated/$organizationId/projects/$projectId/': typeof AuthenticatedOrganizationIdProjectsProjectIdIndexRoute
@@ -330,14 +372,18 @@ export interface FileRouteTypes {
     | '/$organizationId/projects/new'
     | '/$organizationId/customers/'
     | '/$organizationId/invoicing/'
+    | '/$organizationId/my-work/'
     | '/$organizationId/overview/'
     | '/$organizationId/portal/'
     | '/$organizationId/projects/'
     | '/$organizationId/requests/'
     | '/$organizationId/team/'
+    | '/$organizationId/portal/projects/$projectId'
+    | '/$organizationId/projects/$projectId/check-scope'
     | '/$organizationId/projects/$projectId/edit'
     | '/$organizationId/projects/$projectId/extra-work'
     | '/$organizationId/projects/$projectId/people'
+    | '/$organizationId/projects/$projectId/tasks'
     | '/$organizationId/requests/$requestId/preview'
     | '/$organizationId/requests/$requestId/quote'
     | '/$organizationId/projects/$projectId/'
@@ -357,14 +403,18 @@ export interface FileRouteTypes {
     | '/$organizationId/projects/new'
     | '/$organizationId/customers'
     | '/$organizationId/invoicing'
+    | '/$organizationId/my-work'
     | '/$organizationId/overview'
     | '/$organizationId/portal'
     | '/$organizationId/projects'
     | '/$organizationId/requests'
     | '/$organizationId/team'
+    | '/$organizationId/portal/projects/$projectId'
+    | '/$organizationId/projects/$projectId/check-scope'
     | '/$organizationId/projects/$projectId/edit'
     | '/$organizationId/projects/$projectId/extra-work'
     | '/$organizationId/projects/$projectId/people'
+    | '/$organizationId/projects/$projectId/tasks'
     | '/$organizationId/requests/$requestId/preview'
     | '/$organizationId/requests/$requestId/quote'
     | '/$organizationId/projects/$projectId'
@@ -389,14 +439,18 @@ export interface FileRouteTypes {
     | '/_authenticated/$organizationId/projects/new'
     | '/_authenticated/$organizationId/customers/'
     | '/_authenticated/$organizationId/invoicing/'
+    | '/_authenticated/$organizationId/my-work/'
     | '/_authenticated/$organizationId/overview/'
     | '/_authenticated/$organizationId/portal/'
     | '/_authenticated/$organizationId/projects/'
     | '/_authenticated/$organizationId/requests/'
     | '/_authenticated/$organizationId/team/'
+    | '/_authenticated/$organizationId/portal/projects/$projectId'
+    | '/_authenticated/$organizationId/projects/$projectId/check-scope'
     | '/_authenticated/$organizationId/projects/$projectId/edit'
     | '/_authenticated/$organizationId/projects/$projectId/extra-work'
     | '/_authenticated/$organizationId/projects/$projectId/people'
+    | '/_authenticated/$organizationId/projects/$projectId/tasks'
     | '/_authenticated/$organizationId/requests/$requestId/preview'
     | '/_authenticated/$organizationId/requests/$requestId/quote'
     | '/_authenticated/$organizationId/projects/$projectId/'
@@ -524,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrganizationIdInvoicingIndexRouteImport
       parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
     }
+    '/_authenticated/$organizationId/my-work/': {
+      id: '/_authenticated/$organizationId/my-work/'
+      path: '/my-work'
+      fullPath: '/$organizationId/my-work/'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdMyWorkIndexRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
+    }
     '/_authenticated/$organizationId/overview/': {
       id: '/_authenticated/$organizationId/overview/'
       path: '/overview'
@@ -573,11 +634,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOrganizationIdTeamIndexRouteImport
       parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
     }
+    '/_authenticated/$organizationId/portal/projects/$projectId': {
+      id: '/_authenticated/$organizationId/portal/projects/$projectId'
+      path: '/portal/projects/$projectId'
+      fullPath: '/$organizationId/portal/projects/$projectId'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdPortalProjectsProjectIdRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdRouteRoute
+    }
     '/_authenticated/$organizationId/projects/$projectId/': {
       id: '/_authenticated/$organizationId/projects/$projectId/'
       path: '/'
       fullPath: '/$organizationId/projects/$projectId/'
       preLoaderRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdIndexRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdRouteRoute
+    }
+    '/_authenticated/$organizationId/projects/$projectId/check-scope': {
+      id: '/_authenticated/$organizationId/projects/$projectId/check-scope'
+      path: '/check-scope'
+      fullPath: '/$organizationId/projects/$projectId/check-scope'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRouteImport
       parentRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdRouteRoute
     }
     '/_authenticated/$organizationId/projects/$projectId/edit': {
@@ -599,6 +674,13 @@ declare module '@tanstack/react-router' {
       path: '/people'
       fullPath: '/$organizationId/projects/$projectId/people'
       preLoaderRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdPeopleRouteImport
+      parentRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdRouteRoute
+    }
+    '/_authenticated/$organizationId/projects/$projectId/tasks': {
+      id: '/_authenticated/$organizationId/projects/$projectId/tasks'
+      path: '/tasks'
+      fullPath: '/$organizationId/projects/$projectId/tasks'
+      preLoaderRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdTasksRouteImport
       parentRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdRouteRoute
     }
     '/_authenticated/$organizationId/requests/$requestId/': {
@@ -644,20 +726,26 @@ const AuthenticatedOrganizationIdCustomersRouteRouteWithChildren =
   )
 
 interface AuthenticatedOrganizationIdProjectsProjectIdRouteRouteChildren {
+  AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute
   AuthenticatedOrganizationIdProjectsProjectIdEditRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdEditRoute
   AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute
   AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute
+  AuthenticatedOrganizationIdProjectsProjectIdTasksRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdTasksRoute
   AuthenticatedOrganizationIdProjectsProjectIdIndexRoute: typeof AuthenticatedOrganizationIdProjectsProjectIdIndexRoute
 }
 
 const AuthenticatedOrganizationIdProjectsProjectIdRouteRouteChildren: AuthenticatedOrganizationIdProjectsProjectIdRouteRouteChildren =
   {
+    AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute:
+      AuthenticatedOrganizationIdProjectsProjectIdCheckScopeRoute,
     AuthenticatedOrganizationIdProjectsProjectIdEditRoute:
       AuthenticatedOrganizationIdProjectsProjectIdEditRoute,
     AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute:
       AuthenticatedOrganizationIdProjectsProjectIdExtraWorkRoute,
     AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute:
       AuthenticatedOrganizationIdProjectsProjectIdPeopleRoute,
+    AuthenticatedOrganizationIdProjectsProjectIdTasksRoute:
+      AuthenticatedOrganizationIdProjectsProjectIdTasksRoute,
     AuthenticatedOrganizationIdProjectsProjectIdIndexRoute:
       AuthenticatedOrganizationIdProjectsProjectIdIndexRoute,
   }
@@ -693,10 +781,12 @@ interface AuthenticatedOrganizationIdRouteRouteChildren {
   AuthenticatedOrganizationIdProjectsRouteRoute: typeof AuthenticatedOrganizationIdProjectsRouteRouteWithChildren
   AuthenticatedOrganizationIdIndexRoute: typeof AuthenticatedOrganizationIdIndexRoute
   AuthenticatedOrganizationIdInvoicingIndexRoute: typeof AuthenticatedOrganizationIdInvoicingIndexRoute
+  AuthenticatedOrganizationIdMyWorkIndexRoute: typeof AuthenticatedOrganizationIdMyWorkIndexRoute
   AuthenticatedOrganizationIdOverviewIndexRoute: typeof AuthenticatedOrganizationIdOverviewIndexRoute
   AuthenticatedOrganizationIdPortalIndexRoute: typeof AuthenticatedOrganizationIdPortalIndexRoute
   AuthenticatedOrganizationIdRequestsIndexRoute: typeof AuthenticatedOrganizationIdRequestsIndexRoute
   AuthenticatedOrganizationIdTeamIndexRoute: typeof AuthenticatedOrganizationIdTeamIndexRoute
+  AuthenticatedOrganizationIdPortalProjectsProjectIdRoute: typeof AuthenticatedOrganizationIdPortalProjectsProjectIdRoute
   AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute: typeof AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute
   AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute: typeof AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute
   AuthenticatedOrganizationIdRequestsRequestIdIndexRoute: typeof AuthenticatedOrganizationIdRequestsRequestIdIndexRoute
@@ -712,6 +802,8 @@ const AuthenticatedOrganizationIdRouteRouteChildren: AuthenticatedOrganizationId
       AuthenticatedOrganizationIdIndexRoute,
     AuthenticatedOrganizationIdInvoicingIndexRoute:
       AuthenticatedOrganizationIdInvoicingIndexRoute,
+    AuthenticatedOrganizationIdMyWorkIndexRoute:
+      AuthenticatedOrganizationIdMyWorkIndexRoute,
     AuthenticatedOrganizationIdOverviewIndexRoute:
       AuthenticatedOrganizationIdOverviewIndexRoute,
     AuthenticatedOrganizationIdPortalIndexRoute:
@@ -720,6 +812,8 @@ const AuthenticatedOrganizationIdRouteRouteChildren: AuthenticatedOrganizationId
       AuthenticatedOrganizationIdRequestsIndexRoute,
     AuthenticatedOrganizationIdTeamIndexRoute:
       AuthenticatedOrganizationIdTeamIndexRoute,
+    AuthenticatedOrganizationIdPortalProjectsProjectIdRoute:
+      AuthenticatedOrganizationIdPortalProjectsProjectIdRoute,
     AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute:
       AuthenticatedOrganizationIdRequestsRequestIdPreviewRoute,
     AuthenticatedOrganizationIdRequestsRequestIdQuoteRoute:

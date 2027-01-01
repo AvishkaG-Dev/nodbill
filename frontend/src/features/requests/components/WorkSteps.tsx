@@ -4,6 +4,7 @@ import { ErrorNote } from '@/components/common/states'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { organizationKey, type Organization } from '@/features/organizations'
+import { AddHoursButton } from '@/features/time'
 import { formatDate } from '@/lib/utils'
 import { canDoWork, canManageProjects } from '@/types/role'
 import { takeStep } from '../api/requests.api'
@@ -32,9 +33,12 @@ export function WorkSteps({ organization, request }: { organization: Organizatio
           {request.status === 'approved' && <p>Approved. The work has not started yet.</p>}
           {request.status === 'inProgress' && <p>The work is in progress.</p>}
           {request.status === 'done' && request.doneAt && <p>Done on {formatDate(request.doneAt)} by {request.doneBy}.</p>}
-          {mayWork && request.status === 'approved' && button('start', 'Start work')}
-          {mayWork && request.status === 'inProgress' && button('complete', 'Mark as done')}
-          {canManageProjects(organization.role) && request.status === 'done' && request.billing !== 'invoiced' && button('reopen', 'Open again', 'second')}
+          <div className="flex flex-wrap items-center gap-3 empty:hidden">
+            {request.status !== 'approved' && <AddHoursButton organization={organization} work={{ requestId: request.id, title: request.title }} />}
+            {mayWork && request.status === 'approved' && button('start', 'Start work')}
+            {mayWork && request.status === 'inProgress' && button('complete', 'Mark as done')}
+            {canManageProjects(organization.role) && request.status === 'done' && request.billing !== 'invoiced' && button('reopen', 'Open again', 'second')}
+          </div>
         </div>
         <ErrorNote error={step.error} />
       </Card>

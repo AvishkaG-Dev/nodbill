@@ -43,7 +43,7 @@ test('AC1 Alex signs in once, sees two agencies and switches', async ({ page }) 
 })
 
 test('AC2 Jo cannot find Booking site until added, and loses it at once', async ({ browser }) => {
-  const jo = await as(browser, 'Jo Park')
+  const jo = await as(browser, 'Jo Park', `/${northpine}/projects`)
   await expect(projectCards(jo)).toHaveText([/Store refresh/, /Loyalty app/])
   await shot(jo, 'projects-jo')
   await check(jo)
@@ -107,6 +107,8 @@ test('AC3 and AC4 Kim has no agency, then joins by invitation once', async ({ br
   // Kim never needs the link: the invitation is found by email.
   // The invitation is found by email, and Kim goes straight in.
   await kim.getByRole('button', { name: 'Check again' }).click()
+  await expect(kim.getByRole('heading', { name: 'My work' })).toBeVisible()
+  await kim.getByRole('link', { name: 'Projects', exact: true }).click()
   await expect(projectCards(kim)).toHaveText([/Loyalty app/])
 
   await kim.goto(link)

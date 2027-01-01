@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-const tones = { ok: 'bg-okbg text-ok', wait: 'bg-waitbg text-wait', quiet: 'bg-quiet text-ink', info: 'bg-infobg text-info' }
+const tones = { ok: 'bg-okbg text-ok', wait: 'bg-waitbg text-wait', quiet: 'bg-quiet text-ink', info: 'bg-infobg text-info', bad: 'bg-badbg text-bad' }
 export type Tone = keyof typeof tones
 
 export const StatusLabel = ({ tone, children }: { tone: Tone; children: string }) => (

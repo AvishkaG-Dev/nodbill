@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronRight, ChevronsUpDown, Folder, House, LayoutDashboard, LogOut, Menu, MessageSquare, Plus, ReceiptText, User, Users, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, ChevronsUpDown, Folder, House, LayoutDashboard, ListChecks, LogOut, Menu, MessageSquare, Plus, ReceiptText, User, Users, X, type LucideIcon } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState, type ReactNode } from 'react'
 import { Logo } from '@/assets/logo'
 import { AgencyTile, PersonAvatar } from '@/components/common/avatar'
 import { ThemeMenu } from '@/components/common/theme-menu'
-import { canManageProjects, isCustomer, roleNames, seesAllProjects, seesInvoices } from '@/types/role'
+import { canDoWork, canManageProjects, isCustomer, roleNames, seesAllProjects, seesInvoices } from '@/types/role'
 import { useSession } from '../hooks/useSession'
 import { meQuery, organizationQuery } from '../queries/organization.queries'
 
@@ -51,7 +51,7 @@ export function WorkspaceShell({ organizationId, children }: { organizationId: s
   )
 }
 
-const sections: Record<string, string> = { customers: 'Customers', projects: 'Projects', requests: 'Requests', overview: 'Overview', invoicing: 'Invoicing', team: 'Team', portal: 'Home' }
+const sections: Record<string, string> = { customers: 'Customers', projects: 'Projects', requests: 'Requests', overview: 'Overview', 'my-work': 'My work', invoicing: 'Invoicing', team: 'Team', portal: 'Home' }
 
 function PageName({ organizationId, path }: { organizationId: string; path: string }) {
   const { data: organization } = useSuspenseQuery(organizationQuery(organizationId))
@@ -92,6 +92,9 @@ function SideMenu({ organizationId }: { organizationId: string }) {
         <p className="small px-3.5 pb-1 font-semibold text-muted">Workspace</p>
         {canManageProjects(organization.role) && (
           <Link to="/$organizationId/overview" params={params} className={itemStyle}><Item icon={LayoutDashboard} label="Overview" /></Link>
+        )}
+        {canDoWork(organization.role) && (
+          <Link to="/$organizationId/my-work" params={params} className={itemStyle}><Item icon={ListChecks} label="My work" /></Link>
         )}
         {canManageProjects(organization.role) && (
           <Link to="/$organizationId/customers" params={params} className={itemStyle}><Item icon={Users} label="Customers" /></Link>

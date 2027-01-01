@@ -22,4 +22,6 @@ export const canDoWork = (role: Role) => canManageProjects(role) || role === 'te
 /** Managers see what is invoiced. People who handle the money record it. */
 export const seesInvoices = (role: Role) => canManageProjects(role) || role === 'finance'
 export const canRecordInvoices = (role: Role) => role === 'owner' || role === 'admin' || role === 'finance'
+/** Hours by person are private. Everyone else sees only their own. */
+export const seesAllHours = canManageProjects
 export const seesAllProjects = (role: Role) => role === 'owner' || role === 'admin'

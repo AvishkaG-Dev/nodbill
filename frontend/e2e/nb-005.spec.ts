@@ -17,6 +17,11 @@ test('AC1, AC4, AC5 and AC8 Sam finishes the work and Robin records its invoice'
   await expect(sam.getByText('The work is in progress.')).toBeVisible()
   await shot(sam, 'work-in-progress')
   await check(sam)
+  // Hours on extra work do not use the agreed hours of the project (NB-006).
+  await sam.getByRole('button', { name: 'Add hours to Stock report' }).click()
+  await sam.getByRole('textbox', { name: 'Hours', exact: true }).fill('3')
+  await sam.getByRole('button', { name: 'Save hours' }).click()
+  await expect(sam.getByText('Your hours are saved')).toBeVisible()
   await sam.getByRole('button', { name: 'Mark as done' }).click()
   await expect(sam.getByText(/^Done on .* by Sam Lee\.$/)).toBeVisible()
   await expect(sam.getByRole('button', { name: 'Open again' })).toHaveCount(0)

@@ -47,7 +47,7 @@ export function CustomerHomePage({ organizationId }: { organizationId: string })
               <Card className="flex items-center gap-4 p-5">
                 <LetterTile name={project.name} />
                 <div>
-                  <h3 className="font-bold">{project.name}</h3>
+                  <h3><Link to="/$organizationId/portal/projects/$projectId" params={{ organizationId, projectId: project.id }} className="link font-bold wrap-anywhere">{project.name}</Link></h3>
                   <p className="small text-muted">{project.dueDate ? `Due ${formatDate(project.dueDate)}` : 'No due date'}</p>
                 </div>
               </Card>

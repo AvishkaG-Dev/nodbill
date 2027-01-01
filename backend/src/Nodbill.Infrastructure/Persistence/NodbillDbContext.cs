@@ -38,6 +38,8 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<QuoteDraft> QuoteDrafts => Set<QuoteDraft>();
     public DbSet<QuoteDecision> QuoteDecisions => Set<QuoteDecision>();
+    public DbSet<ProjectTask> Tasks => Set<ProjectTask>();
+    public DbSet<TimeEntry> TimeEntries => Set<TimeEntry>();
     public DbSet<InvoiceRecord> InvoiceRecords => Set<InvoiceRecord>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
@@ -62,6 +64,10 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
 
     public IQueryable<Invitation> LockedInvitations(Guid organizationId) =>
         Invitations.FromSql($"SELECT * FROM invitations WHERE organization_id = {organizationId} FOR UPDATE");
+
+    // A database function, because the normal rules show a customer no entries at all.
+    public async Task<decimal?> SharedHoursAsync(Guid projectId, CancellationToken ct) =>
+        (await Database.SqlQuery<decimal?>($"SELECT shared_hours({projectId}) AS \"Value\"").ToListAsync(ct)).Single();
 
     // A database function, because the normal rules show each person only their own messages.
     public async Task<List<OutboxMessage>> ClaimOutboxAsync(int count, DateTimeOffset now, CancellationToken ct)

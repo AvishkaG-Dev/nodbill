@@ -101,6 +101,7 @@ test('AC5 and AC7 Sam sees the project without prices and has no customers page'
   await signIn(page, 'Sam Lee')
   await page.getByRole('link', { name: 'Open Northpine Agency' }).click({ timeout: 5000 }).catch(() => undefined)
   await expect(page.getByRole('link', { name: 'Customers', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Projects', exact: true }).click()
   await page.getByRole('link', { name: /Store refresh/ }).first().click()
   await expect(page.getByText('80 hours')).toBeVisible()
   await expect(page.getByText('Hourly rate')).toHaveCount(0)

@@ -6,6 +6,8 @@ using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
 using Nodbill.Application.Features.Quotes;
 using Nodbill.Application.Features.Requests;
+using Nodbill.Application.Features.Tasks;
+using Nodbill.Application.Features.Time;
 using Nodbill.Application.Features.Users;
 using Nodbill.Contracts.Common;
 using Nodbill.Contracts.Customers;
@@ -14,8 +16,11 @@ using Nodbill.Contracts.Organizations;
 using Nodbill.Contracts.Projects;
 using Nodbill.Contracts.Quotes;
 using Nodbill.Contracts.Requests;
+using Nodbill.Contracts.Tasks;
+using Nodbill.Contracts.Time;
 using Nodbill.Contracts.Users;
 using Nodbill.Domain.Organizations;
+using Nodbill.Domain.Projects;
 using Nodbill.Domain.Quotes;
 using Nodbill.Domain.Requests;
 
@@ -45,6 +50,9 @@ public static class Mapping
     internal static DecideCommand ToCommand(this DecideQuoteRequest r, Guid requestId) => new(requestId, r.QuoteId, r.Approve, r.Comment);
 
     internal static RecordInvoiceCommand ToCommand(this RecordInvoiceRequest r, Guid requestId) => new(requestId, r.Number, r.Date);
+
+    internal static SaveTaskCommand ToCommand(this SaveTaskRequest r) => new(r.Title, r.AssigneeId, r.DueDate, r.PlannedHours, r.Shared);
+    internal static AddTimeCommand ToCommand(this AddTimeRequest r) => new(r.TaskId, r.RequestId, r.Hours, r.Date, r.Note);
 
     // The signed-in person
     internal static MeResponse ToContract(this MeResult me) =>
@@ -91,6 +99,19 @@ public static class Mapping
     // Invoicing
     internal static List<BillingTotalsResponse> ToContract(this List<BillingTotals> totals) =>
         [.. totals.Select(t => new BillingTotalsResponse(t.Currency, t.Approved, t.Done, t.Invoiced, t.ReadyToInvoice, t.ReadyCount))];
+
+    // Tasks and hours
+    public static TaskStep ToContract(this TaskState status) => Enum.Parse<TaskStep>(status.ToString());
+    public static TaskState ToDomain(this TaskStep status) => Enum.Parse<TaskState>(status.ToString());
+    public static HoursLevel ToContract(this TimeLevel level) => Enum.Parse<HoursLevel>(level.ToString());
+    internal static List<TaskResponse> ToContract(this List<TaskResult> tasks) => [.. tasks.Select(t => new TaskResponse(t.Id, t.ProjectId, t.ProjectName, t.Title,
+        t.Status.ToContract(), t.DueDate, t.CustomerCanSee, t.AssigneeId, t.Assignee, t.PlannedHours, t.UsedHours, t.IsMine))];
+    internal static ProjectTimeResponse ToContract(this ProjectTimeResult t) => new(t.Budget?.Planned, t.UsedHours, t.Budget?.Left, t.Budget?.Over, t.Budget?.Level.ToContract(),
+        t.DueDate, t.WorkingDaysLeft, [.. t.ExtraWork.Select(e => new ExtraWorkTimeResponse(e.RequestId, e.Number, e.Title, e.PlannedHours, e.UsedHours))]);
+    internal static List<ProjectHoursResponse> ToContract(this List<ProjectBudgetResult> projects) => [.. projects.Select(p => new ProjectHoursResponse(p.ProjectId, p.ProjectName, p.CustomerName,
+        p.Budget.Planned, p.Budget.Used, p.Budget.Left, p.Budget.Over, p.Budget.Level.ToContract()))];
+    internal static List<TimeEntryResponse> ToContract(this List<TimeEntryResult> entries) => [.. entries.Select(e => new TimeEntryResponse(e.Id, e.ProjectId, e.ProjectName, e.TaskId, e.RequestId,
+        e.Work, e.Person, e.Hours, e.Date, e.Note, e.CanRemove))];
 
     // Projects
     internal static ProjectResponse ToContract(this ProjectResult p) => new(p.Id, p.Name, p.CustomerName, p.DueDate);

@@ -10,6 +10,8 @@ using Nodbill.Application.Features.People;
 using Nodbill.Application.Features.Projects;
 using Nodbill.Application.Features.Quotes;
 using Nodbill.Application.Features.Requests;
+using Nodbill.Application.Features.Tasks;
+using Nodbill.Application.Features.Time;
 using Nodbill.Application.Features.Users;
 
 namespace Nodbill.Application;
@@ -25,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<ProjectAuthorizer>();
         services.AddScoped<AuditLog>();
         services.AddScoped<Notifier>();
+        services.AddScoped<OpenTasks>();
         services.AddSingleton<OutboxProcessor>();
 
         services.AddScoped<IUserService, UserService>();
@@ -40,5 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IQuoteDecisionService, QuoteDecisionService>();
         services.AddScoped<IWorkService, WorkService>();
         services.AddScoped<IInvoicingService, InvoicingService>();
+        services.AddScoped<ITaskService, TaskService>();
+        services.AddScoped<ITimeService, TimeService>();
     }
 }

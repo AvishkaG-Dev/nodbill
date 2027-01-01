@@ -25,7 +25,7 @@ export function PeopleTable<T>({ label, columns, rows, rowKey }: { label: string
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-t border-line max-sm:grid max-sm:gap-2 max-sm:p-4">
               {columns.map((column, index) => (
-                <td key={column.title} className="px-6 py-3.5 empty:hidden max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-right">
+                <td key={column.title} className="px-6 py-3.5 empty:hidden max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-right max-sm:first:text-left">
                   {index > 0 && !column.hiddenTitle && <span aria-hidden="true" className="small text-muted sm:hidden">{column.title}</span>}
                   {column.cell(row)}
                 </td>

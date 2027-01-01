@@ -20,5 +20,7 @@ public static class RoleRules
     public static bool CanDoWork(this Role role) => role.CanManageProjects() || role is Role.TeamMember;
     /// <summary>Managers see what is invoiced. People who handle the money record it.</summary>
     public static bool CanRecordInvoices(this Role role) => role is Role.Owner or Role.Admin or Role.Finance;
+    /// <summary>Hours by person are private. Everyone else sees only their own.</summary>
+    public static bool SeesAllHours(this Role role) => role.CanManageProjects();
     public static bool CanManageProjectPeople(this Role role) => role is Role.Owner or Role.Admin or Role.Manager;
 }

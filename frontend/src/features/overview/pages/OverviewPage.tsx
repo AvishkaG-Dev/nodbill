@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/card'
 import { BillingCards } from '@/features/invoicing'
 import { organizationQuery } from '@/features/organizations'
 import { NewRequestButton, RequestTable, requestsQuery, statusOf, type WorkRequest } from '@/features/requests'
+import { TasksDueSoon } from '@/features/tasks'
+import { HoursByProject } from '@/features/time'
 import { formatMoney } from '@/lib/utils'
 
 /** The first page for people who manage work: what to do next about extra work. */
@@ -25,6 +27,8 @@ export function OverviewPage({ organizationId }: { organizationId: string }) {
         <WaitingList title="Quotes awaiting a decision" empty="No quotes are waiting for a customer." organizationId={organizationId} requests={oldestFirst.filter((r) => r.status === 'awaitingDecision')} />
         <WaitingList title="Approved, waiting to start" empty="Work appears here as soon as a customer approves it." organizationId={organizationId} requests={oldestFirst.filter((r) => r.status === 'approved')} />
       </div>
+      <TasksDueSoon organization={organization} />
+      <HoursByProject organizationId={organizationId} />
       {requests.length > 0 && (
         <>
           <h2 className="h2 mt-10 mb-3">Recent requests</h2>

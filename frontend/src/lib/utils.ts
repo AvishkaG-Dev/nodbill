@@ -17,6 +17,9 @@ export const formatMoney = (amount: number, currency: string) =>
 /** 2 becomes CR-02. */
 export const changeNumber = (number: number) => `CR-${String(number).padStart(2, '0')}`
 
+/** 1 becomes 1 hour, 1.5 becomes 1.5 hours. */
+export const formatHours = (hours: number) => `${hours.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${hours === 1 ? 'hour' : 'hours'}`
+
 /** 1536 becomes 1.5 KB. */
 export const formatSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} bytes` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`

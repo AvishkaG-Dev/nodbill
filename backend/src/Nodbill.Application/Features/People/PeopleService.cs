@@ -7,7 +7,7 @@ using Nodbill.Domain.Organizations;
 
 namespace Nodbill.Application.Features.People;
 
-public class PeopleService(IUserContext user, INodbillDb db, AuditLog audit, TimeProvider clock) : IPeopleService
+public class PeopleService(IUserContext user, INodbillDb db, OpenTasks tasks, AuditLog audit, TimeProvider clock) : IPeopleService
 {
     public async Task<Result<List<PersonResult>>> ListAsync(CancellationToken ct)
     {
@@ -35,6 +35,7 @@ public class PeopleService(IUserContext user, INodbillDb db, AuditLog audit, Tim
             if (person.Role == role) return new Done();
             audit.Record("person.role_changed", person.Id, detail: $"{person.Role} to {role}");
             person.Role = role;
+            await tasks.ReleaseAfterRoleChangeAsync(person.Id, role, ct);
             return new Done();
         }, ct);
     }
@@ -49,6 +50,7 @@ public class PeopleService(IUserContext user, INodbillDb db, AuditLog audit, Tim
             found.Value!.RemovedAt = clock.GetUtcNow();
             // Coming back later must not bring old project access with it.
             db.ProjectAccess.RemoveRange(await db.ProjectAccess.Where(a => a.MembershipId == membershipId).ToListAsync(ct));
+            await tasks.ReleaseAsync(membershipId, null, ct);
             audit.Record("person.removed", membershipId);
             return new Done();
         }, ct);

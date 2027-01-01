@@ -46,7 +46,7 @@ public class OrganizationFilterTests(ApiFixture api) : IClassFixture<ApiFixture>
     {
         using var db = Db();
         var tables = db.Model.GetEntityTypes().Where(t => t.FindProperty("OrganizationId") is not null).ToList();
-        Assert.Equal(14, tables.Count);
+        Assert.Equal(16, tables.Count);
         Assert.All(tables, t => Assert.NotEmpty(t.GetDeclaredQueryFilters()));
     }
 }

@@ -8,7 +8,7 @@ using Nodbill.Domain.Projects;
 
 namespace Nodbill.Application.Features.Projects;
 
-public class ProjectPeopleService(IUserContext user, ProjectAuthorizer access, INodbillDb db, AuditLog audit, TimeProvider clock) : IProjectPeopleService
+public class ProjectPeopleService(IUserContext user, ProjectAuthorizer access, INodbillDb db, OpenTasks tasks, AuditLog audit, TimeProvider clock) : IProjectPeopleService
 {
     public async Task<Result<ProjectPeopleResult>> ListAsync(Guid projectId, CancellationToken ct)
     {
@@ -67,6 +67,7 @@ public class ProjectPeopleService(IUserContext user, ProjectAuthorizer access, I
                 a => a.ProjectId == projectId && a.MembershipId == membershipId, ct);
             if (row is null) return new Done();
             db.ProjectAccess.Remove(row);
+            await tasks.ReleaseAsync(membershipId, projectId, ct);
             audit.Record("project.person_removed", membershipId, projectId);
             return new Done();
         }, ct);
