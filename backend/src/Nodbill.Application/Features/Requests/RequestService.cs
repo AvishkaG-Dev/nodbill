@@ -10,14 +10,15 @@ using Nodbill.Domain.Requests;
 
 namespace Nodbill.Application.Features.Requests;
 
-public class RequestService(IUserContext user, ProjectAuthorizer access, INodbillDb db, IFileStore files, AuditLog audit, TimeProvider clock) : IRequestService
+public class RequestService(IUserContext user, ProjectAuthorizer access, INodbillDb db, IFileStore files, Notifier notifier, AuditLog audit, TimeProvider clock) : IRequestService
 {
     private Expression<Func<ChangeRequest, RequestResult>> ToResult()
     {
         var seesPrice = user.Role.SeesQuotePrices();
         return r => new RequestResult(r.Id, r.Title, r.Status, r.ProjectId, r.Project.Name, r.Project.Customer.Name, r.CreatedBy.DisplayName, r.CreatedAt,
             seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => (decimal?)q.Total).FirstOrDefault() : null,
-            seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => q.Currency).FirstOrDefault() : null);
+            seesPrice ? db.Quotes.Where(q => q.RequestId == r.Id).OrderByDescending(q => q.Version).Select(q => q.Currency).FirstOrDefault() : null,
+            db.QuoteDecisions.Where(d => d.RequestId == r.Id).Max(d => d.Number));
     }
 
     public Task<List<RequestResult>> ListAsync(Guid? projectId, CancellationToken ct) => access.VisibleRequests()
@@ -47,7 +48,7 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
         var details = command.Details?.Trim() ?? "";
         if (details.Length > 8000) return Error.Invalid("Keep the details under 8,000 characters.");
 
-        return await db.InTransactionAsync<Guid>(() =>
+        return await db.InTransactionAsync<Guid>(async () =>
         {
             var request = new ChangeRequest
             {
@@ -58,7 +59,10 @@ public class RequestService(IUserContext user, ProjectAuthorizer access, INodbil
             };
             db.ChangeRequests.Add(request);
             audit.Record("request.submitted", request.Id, request.ProjectId);
-            return Task.FromResult<Result<Guid>>(request.Id);
+            if (user.Role.IsCustomer())
+                notifier.Queue(await notifier.ManagersAsync(request.ProjectId, ct), request.Id, $"{user.Membership.Customer?.Name} asked for extra work: {title}",
+                    $"{user.DisplayName} asked for: {title}\n\n{(details == "" ? "No more details." : details)}");
+            return request.Id;
         }, ct);
     }
 

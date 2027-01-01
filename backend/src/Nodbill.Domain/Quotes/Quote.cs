@@ -23,6 +23,7 @@ public class Quote
     public Guid SentByUserId { get; init; }
     public User SentBy { get; init; } = null!;
     public DateTimeOffset SentAt { get; init; }
+    public QuoteDecision? Decision { get; init; }
 
     public static decimal TotalOf(decimal hours, decimal hourlyRate) => decimal.Round(hours * hourlyRate, 2, MidpointRounding.AwayFromZero);
 }

@@ -4,7 +4,7 @@ using Nodbill.Domain.Users;
 namespace Nodbill.Domain.Requests;
 
 /// <summary>Later steps, from estimating to done, arrive with their own features. Stored as text.</summary>
-public enum RequestStatus { Submitted, Estimating, AwaitingDecision }
+public enum RequestStatus { Submitted, Estimating, AwaitingDecision, Approved, Declined }
 
 /// <summary>Where the customer asked, when a manager writes it down.</summary>
 public enum RequestSource { WhatsApp, Email, Phone, Other }

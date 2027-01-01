@@ -18,6 +18,8 @@ export interface ProjectDetails extends Project {
   plannedHours: number | null
   shareHours: boolean
   canChange: boolean
+  /** The total of all approved extra work. */
+  approvedExtras: number | null
 }
 
 export interface ProjectInput {

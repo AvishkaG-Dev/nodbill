@@ -12,6 +12,24 @@ export interface Quote {
   addedWorkingDays: number
   sentBy: string
   sentAt: string
+  decision: Decision | null
+}
+
+export interface Decision {
+  outcome: 'approved' | 'declined'
+  /** Only an approval has a number. */
+  number: number | null
+  comment: string
+  decidedBy: string
+  decidedAt: string
+  dueDateBefore: string | null
+  dueDateAfter: string | null
+}
+
+export interface DecisionInput {
+  quoteId: string
+  approve: boolean
+  comment: string
 }
 
 export interface QuoteDraft {

@@ -15,6 +15,9 @@ export function ProjectOverviewPage({ organizationId, projectId }: { organizatio
   // Only people who may see prices receive a rate.
   if (project.hourlyRate !== null) {
     facts.push(['Agreed price', project.agreedPrice === null ? 'Not set' : formatMoney(project.agreedPrice, project.currency)])
+    const extras = project.approvedExtras ?? 0
+    facts.push(['Approved extra work', formatMoney(extras, project.currency)])
+    if (project.agreedPrice !== null && extras > 0) facts.push(['Agreed price and extra work', formatMoney(project.agreedPrice + extras, project.currency)])
     facts.push(['Hourly rate', formatMoney(project.hourlyRate, project.currency)])
     facts.push(['Hours shared with customer', project.shareHours ? 'Yes' : 'No'])
   }

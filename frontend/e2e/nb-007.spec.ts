@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { server } from './server'
 
 const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
@@ -66,7 +67,7 @@ test('AC9 a new person with the invitation link signs in once and is in', async 
   await page.getByLabel('Email', { exact: true }).fill('rae@example.com')
   await page.getByRole('button', { name: 'Send invitation' }).click()
   await expect(page.getByRole('row', { name: /rae@example.com/ })).toBeVisible()
-  const inbox = (await (await request.get('http://localhost:5081/api/test/inbox')).json()) as { to: string; link: string }[]
+  const inbox = (await (await request.get(`${server}/api/test/inbox`)).json()) as { to: string; link: string }[]
 
   const rae = await (await browser.newContext()).newPage()
   await rae.goto(inbox.find((email) => email.to === 'rae@example.com')?.link ?? '')

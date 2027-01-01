@@ -21,6 +21,8 @@ public interface INodbillDb
     DbSet<RequestFile> RequestFiles { get; }
     DbSet<Quote> Quotes { get; }
     DbSet<QuoteDraft> QuoteDrafts { get; }
+    DbSet<QuoteDecision> QuoteDecisions { get; }
+    DbSet<OutboxMessage> OutboxMessages { get; }
     DbSet<Invitation> Invitations { get; }
     DbSet<AuditEvent> AuditEvents { get; }
 
@@ -34,6 +36,9 @@ public interface INodbillDb
 
     /// <summary>Invitations of one organization, locked so that one cannot be used twice. Use inside a transaction.</summary>
     IQueryable<Invitation> LockedInvitations(Guid organizationId);
+
+    /// <summary>Takes waiting emails of every organization. Another server cannot take the same ones for five minutes.</summary>
+    Task<List<OutboxMessage>> ClaimOutboxAsync(int count, DateTimeOffset now, CancellationToken ct);
 
     /// <summary>Adds a new person, or returns false if another request added the same identity first.</summary>
     Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct);

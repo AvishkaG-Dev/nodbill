@@ -6,6 +6,7 @@ using Nodbill.Application.Authorization;
 using Nodbill.Application.Common;
 using Nodbill.Domain.Organizations;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Quotes;
 
 namespace Nodbill.Application.Features.Projects;
 
@@ -22,11 +23,13 @@ public class ProjectService(IUserContext user, ProjectAuthorizer access, INodbil
         var p = await access.VisibleProjects().AsNoTracking().Include(x => x.Customer).SingleOrDefaultAsync(x => x.Id == projectId, ct);
         if (p is null) return Error.NotAvailable;
         var role = user.Role;
+        var extras = role.SeesQuotePrices()
+            ? await db.QuoteDecisions.Where(d => d.ProjectId == projectId && d.Outcome == DecisionOutcome.Approved).SumAsync(d => d.Quote.Total, ct) : (decimal?)null;
         return new ProjectDetailsResult(p.Id, p.Name, p.CustomerId, p.Customer.Name, p.StartDate, p.DueDate, p.AgreedScope, p.Currency,
             role.SeesPrices() ? p.HourlyRate : null,
             role.SeesPrices() || role.IsCustomer() ? p.AgreedPrice : null,
             !role.IsCustomer() || p.ShareHours ? p.PlannedHours : null,
-            p.ShareHours, role.CanManageProjects());
+            p.ShareHours, role.CanManageProjects(), extras);
     }
 
     public async Task<Result<Guid>> CreateAsync(SaveProjectCommand command, CancellationToken ct)
@@ -64,6 +67,9 @@ public class ProjectService(IUserContext user, ProjectAuthorizer access, INodbil
             var project = await access.VisibleProjects().SingleOrDefaultAsync(p => p.Id == projectId, ct);
             if (project is null) return Error.NotAvailable;
             if (project.CustomerId != command.CustomerId) return Error.Invalid("A project cannot move to another customer.");
+            // Totals of one project are added together, which only works in one currency.
+            if (project.Currency != command.Currency && await db.Quotes.AnyAsync(q => q.Request.ProjectId == projectId, ct))
+                return Error.Conflict("The currency cannot change after the first quote was sent.");
             var before = Terms(project);
             Apply(project, command);
             if (await NameIsUsedAsync(project, ct)) return NameUsed;

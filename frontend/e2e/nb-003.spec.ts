@@ -76,7 +76,7 @@ test('AC1, AC3, AC4 and AC5 Chris writes, previews and sends a quote', async ({ 
 
   await alex.reload()
   await expect(alex.getByText(/Quote version 2, sent/)).toBeVisible()
-  await expect(alex.getByText('USD 240.00')).toBeVisible()
+  await expect(alex.getByText('USD 240.00', { exact: true })).toBeVisible()
   await expect(alex.getByRole('link', { name: 'Write a new version' })).toHaveCount(0)
   await alex.getByText('Earlier versions (1)').click()
   await expect(alex.getByText('USD 280.00')).toBeVisible()

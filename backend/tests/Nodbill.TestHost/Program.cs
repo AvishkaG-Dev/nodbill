@@ -50,6 +50,7 @@ test.MapGet("/people", () => TestSignIn.People.Select(p => new { p.Key, p.Name, 
 test.MapPost("/token/{key}", (string key) => TestSignIn.People.SingleOrDefault(p => p.Key == key) is { } person
     ? Results.Ok(new { token = signIn.CreateToken(person) }) : Results.NotFound());
 test.MapGet("/inbox", (TestInbox inbox) => inbox.Emails);
+test.MapGet("/notifications", (TestInbox inbox) => inbox.Notifications);
 
 // "--fresh true" starts with a new sample database. The name check keeps it away from any other database.
 if (app.Configuration.GetValue<bool>("fresh"))

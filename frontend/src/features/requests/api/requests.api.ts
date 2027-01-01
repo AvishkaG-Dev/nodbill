@@ -1,4 +1,5 @@
 import { api } from '@/lib/api/client'
+import { saveFile } from '@/lib/api/download'
 import type { RequestDetails, RequestInput, WorkRequest } from '../types/request.types'
 
 const base = (orgId: string) => `/orgs/${orgId}/requests`
@@ -15,12 +16,5 @@ export async function uploadFile(orgId: string, requestId: string, file: File) {
   await api.post(`${base(orgId)}/${requestId}/files`, form, { timeout: 300_000 })
 }
 
-/** A normal link cannot carry the access token, so the file is loaded first and then handed to the browser to save. */
-export async function downloadFile(orgId: string, requestId: string, file: { id: string; name: string }) {
-  const { data } = await api.get<Blob>(`${base(orgId)}/${requestId}/files/${file.id}`, { responseType: 'blob', timeout: 300_000 })
-  const url = URL.createObjectURL(data)
-  const link = Object.assign(document.createElement('a'), { href: url, download: file.name })
-  link.click()
-  // Some browsers start the download a moment after the click.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
+export const downloadFile = (orgId: string, requestId: string, file: { id: string; name: string }) =>
+  saveFile(`${base(orgId)}/${requestId}/files/${file.id}`, file.name)

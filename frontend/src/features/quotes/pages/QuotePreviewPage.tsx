@@ -40,7 +40,7 @@ export function QuotePreviewPage({ organizationId, requestId }: { organizationId
         <p className={approvers ? undefined : 'rounded-xl bg-waitbg px-4 py-3 text-wait'}>
           {approvers ? `${approvers} can decide on this quote.` : `Nobody from ${request.customerName} can approve quotes on this project yet. You can send it now and invite an approver later.`}
         </p>
-        <p className="small text-muted">The customer finds it in Nodbill. No email is sent yet. After you send it, this version is locked.</p>
+        <p className="small text-muted">{approvers ? 'They get an email with a link. ' : 'The customer finds it in Nodbill. '}After you send it, this version is locked.</p>
         <ErrorNote error={send.error} />
         <Button pending={send.isPending} onClick={() => send.mutate()}>Send quote</Button>
       </div>

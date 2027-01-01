@@ -10,21 +10,23 @@ using Nodbill.Application.Abstractions.Messaging;
 namespace Nodbill.Infrastructure.Messaging;
 
 /// <summary>Sends real email. The connection is always encrypted, except to a mail server on this computer.</summary>
-internal sealed class SmtpInvitationSender(EmailSettings settings, IConfiguration config, ILogger<SmtpInvitationSender> logger) : IInvitationSender
+internal sealed class SmtpEmailSender(EmailSettings settings, IConfiguration config, ILogger<SmtpEmailSender> logger) : IInvitationSender, INotificationSender
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
 
     public bool IsReady => true;
 
-    public async Task<bool> SendAsync(InvitationEmail email, CancellationToken ct)
+    public Task<bool> SendAsync(InvitationEmail email, CancellationToken ct) => SendAsync(email.To, EmailWords.Create(email, config["App:PublicOrigin"]!), email.OrganizationId);
+    public Task<bool> SendAsync(NotificationEmail email, CancellationToken ct) => SendAsync(email.To, EmailWords.Create(email, config["App:PublicOrigin"]!), email.OrganizationId);
+
+    private async Task<bool> SendAsync(string to, EmailWords words, Guid organizationId)
     {
-        var words = InvitationMessage.Create(email, config["App:PublicOrigin"]!);
         using var message = new MimeMessage { Subject = words.Subject };
         message.From.Add(settings.From);
-        message.To.Add(new MailboxAddress(null, email.To));
+        message.To.Add(new MailboxAddress(null, to));
         message.Body = new BodyBuilder { TextBody = words.Text, HtmlBody = words.Html }.ToMessageBody();
 
-        // The invitation is saved by now, so the email still goes out when the person closes the page.
+        // What it is about is saved by now, so the email still goes out when the person closes the page.
         using var timeout = new CancellationTokenSource(Limit);
         try
         {
@@ -39,8 +41,8 @@ internal sealed class SmtpInvitationSender(EmailSettings settings, IConfiguratio
         catch (Exception e) when (IsDeliveryProblem(e))
         {
             // No exception object: a refusal can repeat the recipient's address. The type and code are enough to find the cause.
-            logger.LogError("An invitation email was not sent. {Error}, code {Code}, organization {OrganizationId}",
-                e.GetType().Name, (e as SmtpCommandException)?.StatusCode, email.OrganizationId);
+            logger.LogError("An email was not sent. {Error}, code {Code}, organization {OrganizationId}",
+                e.GetType().Name, (e as SmtpCommandException)?.StatusCode, organizationId);
             return false;
         }
     }

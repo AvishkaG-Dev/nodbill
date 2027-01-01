@@ -1,6 +1,6 @@
 # Email setup
 
-Nodbill sends invitations through any SMTP service. Only the settings change between services.
+Nodbill sends invitations and notices about quotes through any SMTP service. Only the settings change between services.
 
 | Service | Use it for | Host | Port |
 | --- | --- | --- | --- |
@@ -25,12 +25,14 @@ Nodbill sends invitations through any SMTP service. Only the settings change bet
 }
 ```
 
-Until the password is filled in, development saves invitations as files in `.local/mail`. Outside development, invitations are refused.
+Until the password is filled in, development saves emails as files in `.local/mail`. Outside development, invitations are refused.
 
 ## If an email does not arrive
 
 - Look in the spam folder first.
-- "The email could not be sent" on the Team page: search the backend log for "An invitation email was not sent". `AuthenticationException` means the user name or app password is wrong.
+- "The email could not be sent" on the Team page: search the backend log for "An email was not sent". `AuthenticationException` means the user name or app password is wrong.
+- Notices about requests, quotes and decisions wait in the database. After a failure Nodbill tries again after 1, 5 and 30 minutes, 2 hours and 12 hours. Then it writes "was not sent after" to the backend log.
+- Notices go out only while the backend runs. They go to the real address of each person, also in development.
 - The link uses `App:PublicOrigin`. While that is `localhost`, the link opens only on the computer that runs Nodbill.
 
 Never put a real password in `appsettings.json`, a document or a chat.

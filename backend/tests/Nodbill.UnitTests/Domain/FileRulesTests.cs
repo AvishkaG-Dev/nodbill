@@ -1,5 +1,7 @@
+using Nodbill.Contracts.Quotes;
 using Nodbill.Contracts.Requests;
 using Nodbill.Domain.Projects;
+using Nodbill.Domain.Quotes;
 using Nodbill.Domain.Requests;
 
 namespace Nodbill.UnitTests.Domain;
@@ -37,6 +39,7 @@ public class FileRulesTests
     public void Names_match_the_contract()
     {
         Assert.Equal(Enum.GetNames<RequestStatus>(), Enum.GetNames<RequestState>());
+        Assert.Equal(Enum.GetNames<DecisionOutcome>(), Enum.GetNames<DecisionKind>());
         Assert.Equal(Enum.GetNames<RequestSource>(), Enum.GetNames<RequestOrigin>());
     }
 

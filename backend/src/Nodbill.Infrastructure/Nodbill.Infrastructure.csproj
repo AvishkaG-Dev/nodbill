@@ -3,6 +3,9 @@
     <PackageReference Include="MailKit" Version="5.2.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" /> <!-- MIT. From 6.5 on it is AGPL or paid, so the version is fixed. Do not update. -->
+    <!-- Not used directly. Lifts a version with known vulnerabilities (GHSA-846f-f764-76mx). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Nodbill.Application\Nodbill.Application.csproj" />
@@ -10,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Persistence\Migrations\*.sql" />
+    <EmbeddedResource Include="Documents\Fonts\*.ttf" />
   </ItemGroup>
 </Project>

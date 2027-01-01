@@ -14,5 +14,7 @@ public static class RoleRules
     public static bool CanRequestWork(this Role role) => role.CanManageProjects() || role.IsCustomer();
     /// <summary>A quote is written for the customer. Team members see the work in it, not the price.</summary>
     public static bool SeesQuotePrices(this Role role) => role.SeesPrices() || role.IsCustomer();
+    /// <summary>Only the customer decides. Nobody in the organization can do it for them.</summary>
+    public static bool CanDecide(this Role role) => role is Role.CustomerApprover;
     public static bool CanManageProjectPeople(this Role role) => role is Role.Owner or Role.Admin or Role.Manager;
 }

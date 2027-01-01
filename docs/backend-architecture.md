@@ -87,15 +87,15 @@ Paths are relative to the named project under src. The names below describe futu
 
 ## Trace one feature through the layers
 
-**POST /api/v1/orgs/{orgId}/quotes/{quoteId}/decision**
+**POST /api/v1/orgs/{orgId}/requests/{requestId}/decision**
 
-1. **Contracts/Approvals/DecideQuoteRequest.cs** contains decision, quote revision and optional comment. Never accept the actor, rate or total from the client.
-2. **Api/Controllers/QuoteDecisionsController.cs** requires a valid access token and delegated scope. Map the route, body, concurrency version and idempotency key to an application command.
-3. **Application/Features/Approvals/** contains IApprovalService.cs, ApprovalService.cs and ApprovalModels.cs. `DecideQuoteAsync` must recheck organization and project approval rights, load the current quote and coordinate the transaction.
-4. **Domain/Quotes/Quote.cs** enforces current-version and single-decision rules. **Domain/Approvals/Approval.cs** retains the accepted price, scope, actor and time. A decline preserves history and consumes no CR number.
-5. **Infrastructure/Persistence/** implements the application transaction and persistence interfaces. Allocate project numbering atomically. Commit the decision, one schedule adjustment, audit entry, idempotent result and outbox records together.
-6. **Infrastructure/BackgroundJobs/** renders the receipt after commit, stores it and sends notifications. Retry failures independently. A sleeping demo host needs a scheduled trigger before live use.
-7. **Contracts/Approvals/DecideQuoteResponse.cs** reports the decision, CR number when approved and receipt status. Receipt processing can remain pending after a successful approval.
+1. **Contracts/Quotes/QuoteContracts.cs** has the quote ID, the answer and an optional comment. The person, rate and total never come from the browser.
+2. **Api/Controllers/QuoteDecisionsController.cs** only translates between HTTP and the service.
+3. **Application/Features/Quotes/QuoteDecisionService.cs** checks access, locks the organization, reads the newest version and saves everything in one transaction: the decision, the CR number, the due date, the history entry and the emails. Asking twice returns the first decision.
+4. **Domain/Quotes/QuoteDecision.cs** and **Domain/Projects/WorkingDays.cs** hold the rules without a database.
+5. **Infrastructure/Persistence/** has the unique indexes and row rules that refuse a second approval, or one by the team.
+6. **Application/Common/OutboxProcessor.cs** sends the emails later, as the recipient, so lost access also stops a waiting email. **Api/BackgroundJobs/OutboxWorker.cs** runs it every five seconds.
+7. **Infrastructure/Documents/PdfReceiptRenderer.cs** draws the receipt from the saved decision on each download. PDFsharp-MigraDoc stays at 6.2.4, the last checked version with the MIT licence.
 
 ## Access and storage boundaries
 

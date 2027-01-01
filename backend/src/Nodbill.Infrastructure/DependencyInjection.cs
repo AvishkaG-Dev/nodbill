@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Nodbill.Application.Abstractions.Documents;
 using Nodbill.Application.Abstractions.Messaging;
 using Nodbill.Application.Abstractions.Persistence;
 using Nodbill.Application.Abstractions.Storage;
+using Nodbill.Infrastructure.Documents;
 using Nodbill.Infrastructure.Messaging;
 using Nodbill.Infrastructure.Persistence;
 using Nodbill.Infrastructure.Storage;
@@ -24,9 +26,12 @@ public static class DependencyInjection
         services.AddSingleton<IInvitationSender>(provider =>
         {
             var config = provider.GetRequiredService<IConfiguration>();
-            if (EmailSettings.Read(config) is { } email) return ActivatorUtilities.CreateInstance<SmtpInvitationSender>(provider, email);
-            return developmentFolder is not null ? new FolderInvitationSender(Path.Combine(developmentFolder, "mail"), config) : new EmailNotSetUp();
+            if (EmailSettings.Read(config) is { } email) return ActivatorUtilities.CreateInstance<SmtpEmailSender>(provider, email);
+            return developmentFolder is not null ? new FolderEmailSender(Path.Combine(developmentFolder, "mail"), config) : new EmailNotSetUp();
         });
+        // The same object: every class that sends invitations also sends notifications.
+        services.AddSingleton(provider => (INotificationSender)provider.GetRequiredService<IInvitationSender>());
+        services.AddSingleton<IReceiptRenderer, PdfReceiptRenderer>();
         services.AddSingleton<IFileStore>(developmentFolder is not null ? new FolderFileStore(Path.Combine(developmentFolder, "files")) : new FilesNotSetUp());
     }
 

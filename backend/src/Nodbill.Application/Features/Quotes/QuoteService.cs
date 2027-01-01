@@ -11,7 +11,7 @@ using Nodbill.Domain.Requests;
 
 namespace Nodbill.Application.Features.Quotes;
 
-public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillDb db, AuditLog audit, TimeProvider clock) : IQuoteService
+public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillDb db, Notifier notifier, AuditLog audit, TimeProvider clock) : IQuoteService
 {
     public async Task<Result<List<QuoteResult>>> ListAsync(Guid requestId, CancellationToken ct)
     {
@@ -20,7 +20,9 @@ public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillD
         return await db.Quotes.Where(q => q.RequestId == requestId)
             .OrderByDescending(q => q.Version)
             .Select(q => new QuoteResult(q.Id, q.Version, q.Title, q.Included, q.NotIncluded, q.Hours, seesPrice ? q.HourlyRate : null, q.Currency, seesPrice ? q.Total : null,
-                q.AddedWorkingDays, q.SentBy.DisplayName, q.SentAt))
+                q.AddedWorkingDays, q.SentBy.DisplayName, q.SentAt,
+                q.Decision == null ? null : new DecisionResult(q.Decision.Outcome, q.Decision.Number, q.Decision.Comment, q.Decision.DecidedBy.DisplayName, q.Decision.DecidedAt,
+                    q.Decision.DueDateBefore, q.Decision.DueDateAfter)))
             .ToListAsync(ct);
     }
 
@@ -51,6 +53,8 @@ public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillD
         return await db.InTransactionAsync<Done>(async () =>
         {
             await db.LockOrganizationAsync(user.CurrentOrganizationId, ct);
+            var request = await db.ChangeRequests.SingleAsync(r => r.Id == command.RequestId, ct);
+            if (!CanQuote(request)) return AlreadyApproved;
             var draft = await db.QuoteDrafts.SingleOrDefaultAsync(d => d.RequestId == command.RequestId, ct);
             if (draft is null)
             {
@@ -58,9 +62,8 @@ public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillD
                 db.QuoteDrafts.Add(draft);
             }
             (draft.Hours, draft.AddedWorkingDays, draft.Included, draft.NotIncluded, draft.Revision) = (command.Hours, command.AddedWorkingDays, included, notIncluded, Guid.NewGuid());
-            var request = await db.ChangeRequests.SingleAsync(r => r.Id == command.RequestId, ct);
             // While a sent quote waits for a decision, writing a better one does not take it back.
-            if (request.Status is RequestStatus.Submitted) request.Status = RequestStatus.Estimating;
+            if (request.Status is RequestStatus.Submitted or RequestStatus.Declined) request.Status = RequestStatus.Estimating;
             return new Done();
         }, ct);
     }
@@ -75,6 +78,7 @@ public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillD
             await db.LockOrganizationAsync(user.CurrentOrganizationId, ct);
             var draft = await db.QuoteDrafts.SingleOrDefaultAsync(d => d.RequestId == command.RequestId, ct);
             var request = await db.ChangeRequests.Include(r => r.Project).SingleAsync(r => r.Id == command.RequestId, ct);
+            if (!CanQuote(request)) return AlreadyApproved;
             var project = request.Project;
             if (draft is null || draft.Revision != command.Revision || project.HourlyRate != command.HourlyRate || project.Currency != command.Currency)
                 return Error.Conflict("This quote was already sent, or something changed since you checked it. Nothing was sent now. Check it again.");
@@ -95,9 +99,14 @@ public class QuoteService(IUserContext user, ProjectAuthorizer access, INodbillD
             request.Status = RequestStatus.AwaitingDecision;
             audit.Record("quote.sent", quote.Id, project.Id, string.Create(CultureInfo.InvariantCulture,
                 $"version {quote.Version}; {quote.Hours:0.00} hours at {quote.Currency} {quote.HourlyRate:0.00}; total {quote.Total:0.00}; added working days: {quote.AddedWorkingDays}"));
+            notifier.Queue(await notifier.OnProjectAsync(project.Id, Role.CustomerApprover, ct), request.Id, $"{user.Membership.Organization.Name} sent you a price: {quote.Title}",
+                $"{Money.Text(total, quote.Currency)} for {quote.Title}, in the project {project.Name}. Open it in Nodbill to read what is included, and to approve or decline. Work starts only after you approve.");
             return quote.Id;
         }, ct);
     }
+
+    private static readonly Error AlreadyApproved = Error.Conflict("The customer already approved this request. Ask for a new request for more work.");
+    private static bool CanQuote(ChangeRequest request) => request.Status is RequestStatus.Submitted or RequestStatus.Estimating or RequestStatus.AwaitingDecision or RequestStatus.Declined;
 
     /// <summary>Only people who manage projects, and only for requests they can open.</summary>
     private async Task<Error?> CheckAsync(Guid requestId, CancellationToken ct)

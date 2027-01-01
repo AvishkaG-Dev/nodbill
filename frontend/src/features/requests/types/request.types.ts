@@ -1,4 +1,4 @@
-export type RequestStatus = 'submitted' | 'estimating' | 'awaitingDecision'
+export type RequestStatus = 'submitted' | 'estimating' | 'awaitingDecision' | 'approved' | 'declined'
 export type RequestSource = 'whatsApp' | 'email' | 'phone' | 'other'
 
 export interface WorkRequest {
@@ -13,6 +13,8 @@ export interface WorkRequest {
   /** The total of the newest quote. Empty without one, or for people who may not see prices. */
   amount: number | null
   currency: string | null
+  /** Empty until the work is approved. */
+  number: number | null
 }
 
 export interface RequestFile {

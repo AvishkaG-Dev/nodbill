@@ -30,7 +30,7 @@ public sealed class ApiFixture : WebApplicationFactory<TestSignIn>, IAsyncLifeti
     public TestSignIn SignIn => Services.GetRequiredService<TestSignIn>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing")
-        .UseSetting("ConnectionStrings:App", AppConnection).UseSetting("RateLimits:InvitationsPerMinute", "10000")
+        .UseSetting("ConnectionStrings:App", AppConnection).UseSetting("RateLimits:InvitationsPerMinute", "10000").UseSetting("Outbox:Enabled", "false")
         .ConfigureServices(s => s.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock)));
 
     public async Task InitializeAsync()

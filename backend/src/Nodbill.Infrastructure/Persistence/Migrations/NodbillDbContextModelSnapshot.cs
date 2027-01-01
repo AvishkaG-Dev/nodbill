@@ -69,6 +69,68 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_events");
                 });
 
+            modelBuilder.Entity("Nodbill.Domain.Common.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("GivenUpAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_up_at");
+
+                    b.Property<DateTimeOffset>("NextTryAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_try_at");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("subject");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NextTryAt")
+                        .HasFilter("sent_at IS NULL AND given_up_at IS NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("OrganizationId", "RequestId");
+
+                    b.ToTable("outbox_messages");
+                });
+
             modelBuilder.Entity("Nodbill.Domain.Customers.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -451,8 +513,6 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("OrganizationId", "Id");
-
                     b.HasIndex("SentByUserId");
 
                     b.HasIndex("OrganizationId", "RequestId");
@@ -463,6 +523,88 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.ToTable("quotes", t =>
                         {
                             t.HasCheckConstraint("ck_quotes_total", "total = round(hours * hourly_rate, 2) AND total > 0 AND added_working_days >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Quotes.QuoteDecision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("DecidedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by_user_id");
+
+                    b.Property<DateOnly?>("DueDateAfter")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date_after");
+
+                    b.Property<DateOnly?>("DueDateBefore")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date_before");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<Guid>("QuoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("quote_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedByUserId");
+
+                    b.HasIndex("QuoteId")
+                        .IsUnique();
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasFilter("outcome = 'Approved'");
+
+                    b.HasIndex("OrganizationId", "ProjectId");
+
+                    b.HasIndex("OrganizationId", "QuoteId")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId", "RequestId");
+
+                    b.HasIndex("ProjectId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("quote_decisions", t =>
+                        {
+                            t.HasCheckConstraint("ck_quote_decisions_number", "(outcome = 'Approved') = (number IS NOT NULL)");
                         });
                 });
 
@@ -680,6 +822,22 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Nodbill.Domain.Common.OutboxMessage", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Requests.ChangeRequest", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "RequestId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Nodbill.Domain.Customers.Customer", b =>
                 {
                     b.HasOne("Nodbill.Domain.Organizations.Organization", null)
@@ -821,6 +979,40 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.Navigation("SentBy");
                 });
 
+            modelBuilder.Entity("Nodbill.Domain.Quotes.QuoteDecision", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Users.User", "DecidedBy")
+                        .WithMany()
+                        .HasForeignKey("DecidedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Projects.Project", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "ProjectId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Quotes.Quote", "Quote")
+                        .WithOne("Decision")
+                        .HasForeignKey("Nodbill.Domain.Quotes.QuoteDecision", "OrganizationId", "QuoteId")
+                        .HasPrincipalKey("Nodbill.Domain.Quotes.Quote", "OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Nodbill.Domain.Requests.ChangeRequest", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId", "RequestId")
+                        .HasPrincipalKey("OrganizationId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DecidedBy");
+
+                    b.Navigation("Quote");
+                });
+
             modelBuilder.Entity("Nodbill.Domain.Quotes.QuoteDraft", b =>
                 {
                     b.HasOne("Nodbill.Domain.Requests.ChangeRequest", "Request")
@@ -887,6 +1079,11 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Nodbill.Domain.Organizations.Invitation", b =>
                 {
                     b.Navigation("Projects");
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Quotes.Quote", b =>
+                {
+                    b.Navigation("Decision");
                 });
 #pragma warning restore 612, 618
         }

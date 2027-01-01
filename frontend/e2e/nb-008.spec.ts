@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { server } from './server'
 
 const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
@@ -92,7 +93,7 @@ test('AC9 Dana adds a customer, creates its project and invites the contact', as
   await page.getByRole('dialog').getByLabel('Online orders').check()
   await page.getByRole('dialog').getByRole('button', { name: 'Send invitation' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  const inbox = (await (await request.get('http://localhost:5081/api/test/inbox')).json()) as { to: string }[]
+  const inbox = (await (await request.get(`${server}/api/test/inbox`)).json()) as { to: string }[]
   expect(inbox.map((email) => email.to)).toContain('lena@parkbakery.example')
 })
 

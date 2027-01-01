@@ -23,6 +23,8 @@ public static class DependencyInjection
         services.AddScoped<OrganizationAuthorizer>();
         services.AddScoped<ProjectAuthorizer>();
         services.AddScoped<AuditLog>();
+        services.AddScoped<Notifier>();
+        services.AddSingleton<OutboxProcessor>();
 
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IOrganizationService, OrganizationService>();
@@ -34,5 +36,6 @@ public static class DependencyInjection
         services.AddScoped<IProjectPeopleService, ProjectPeopleService>();
         services.AddScoped<IRequestService, RequestService>();
         services.AddScoped<IQuoteService, QuoteService>();
+        services.AddScoped<IQuoteDecisionService, QuoteDecisionService>();
     }
 }

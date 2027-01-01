@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { server } from './server'
 
 const northpine = '10000000-0000-4000-8000-000000000001'
 const redwood = '10000000-0000-4000-8000-000000000002'
@@ -95,7 +96,7 @@ test('AC3 and AC4 Kim has no agency, then joins by invitation once', async ({ br
   await shot(dana, 'team')
   await check(dana)
 
-  const inbox = (await (await request.get('http://localhost:5081/api/test/inbox')).json()) as { to: string; link: string }[]
+  const inbox = (await (await request.get(`${server}/api/test/inbox`)).json()) as { to: string; link: string }[]
   const link = inbox.find((email) => email.to === 'kim@example.com')?.link ?? ''
 
   const jo = await as(browser, 'Jo Park', link)

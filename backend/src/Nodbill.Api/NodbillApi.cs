@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Nodbill.Api.Authentication;
 using Nodbill.Api.Authorization;
+using Nodbill.Api.BackgroundJobs;
 using Nodbill.Api.ErrorHandling;
 using Nodbill.Api.Middleware;
 using Nodbill.Application;
@@ -19,6 +20,8 @@ public static class NodbillApi
     {
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Environment.IsDevelopment() ? Path.GetFullPath("../../../.local", builder.Environment.ContentRootPath) : null);
+        // Tests turn it off and send waiting emails themselves.
+        if (builder.Configuration.GetValue("Outbox:Enabled", true)) builder.Services.AddHostedService<OutboxWorker>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<ICurrentActor, CurrentActor>();
         builder.Services.AddProblemDetails();

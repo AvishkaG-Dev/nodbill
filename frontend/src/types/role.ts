@@ -16,4 +16,6 @@ export const isCustomer = (role: Role) => role === 'customerApprover' || role ==
 export const canManageProjects = (role: Role) => role === 'owner' || role === 'admin' || role === 'manager'
 /** Customers ask for work themselves. Managers write down what a customer asked for. */
 export const canRequestWork = (role: Role) => canManageProjects(role) || isCustomer(role)
+/** Only the customer decides about their money, never the team. */
+export const canDecide = (role: Role) => role === 'customerApprover'
 export const seesAllProjects = (role: Role) => role === 'owner' || role === 'admin'

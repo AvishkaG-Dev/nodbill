@@ -9,7 +9,7 @@ public record ProjectResult(Guid Id, string Name, string CustomerName, DateOnly?
 /// <summary>Money and hours are empty when the person may not see them.</summary>
 public record ProjectDetailsResult(
     Guid Id, string Name, Guid CustomerId, string CustomerName, DateOnly? StartDate, DateOnly? DueDate, string AgreedScope,
-    string Currency, decimal? HourlyRate, decimal? AgreedPrice, decimal? PlannedHours, bool ShareHours, bool CanChange);
+    string Currency, decimal? HourlyRate, decimal? AgreedPrice, decimal? PlannedHours, bool ShareHours, bool CanChange, decimal? ApprovedExtras);
 
 public record SaveProjectCommand(
     Guid CustomerId, string? Name, DateOnly? StartDate, DateOnly? DueDate, string? AgreedScope,

@@ -19,7 +19,7 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(expected.ToString(), await AppScalar(userId, (organization == 1 ? Seed.Northpine : Seed.Redwood).ToString(), "SELECT count(*)::text FROM projects"));
     }
 
-    [Theory, InlineData("organizations"), InlineData("memberships"), InlineData("customers"), InlineData("projects"), InlineData("project_access"), InlineData("change_requests"), InlineData("request_files"), InlineData("quotes"), InlineData("quote_drafts"), InlineData("invitations"), InlineData("invitation_projects"), InlineData("audit_events")]
+    [Theory, InlineData("organizations"), InlineData("memberships"), InlineData("customers"), InlineData("projects"), InlineData("project_access"), InlineData("change_requests"), InlineData("request_files"), InlineData("quotes"), InlineData("quote_drafts"), InlineData("quote_decisions"), InlineData("outbox_messages"), InlineData("invitations"), InlineData("invitation_projects"), InlineData("audit_events")]
     public async Task With_nobody_signed_in_there_are_no_rows(string table) => Assert.Equal("0", await AppScalar("", "", $"SELECT count(*)::text FROM {table}"));
 
     [Fact]
@@ -30,7 +30,7 @@ public class DatabaseIsolationTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
     }
 
-    [Theory, InlineData("UPDATE audit_events SET action = 'x'"), InlineData("DELETE FROM audit_events"), InlineData("DELETE FROM memberships"), InlineData("UPDATE quotes SET total = 1"), InlineData("DELETE FROM quotes"), InlineData("UPDATE change_requests SET title = 'x'"), InlineData("ALTER TABLE projects DISABLE ROW LEVEL SECURITY")]
+    [Theory, InlineData("UPDATE audit_events SET action = 'x'"), InlineData("DELETE FROM audit_events"), InlineData("DELETE FROM memberships"), InlineData("UPDATE quotes SET total = 1"), InlineData("DELETE FROM quotes"), InlineData("UPDATE quote_decisions SET number = 9"), InlineData("DELETE FROM quote_decisions"), InlineData("UPDATE change_requests SET title = 'x'"), InlineData("ALTER TABLE projects DISABLE ROW LEVEL SECURITY")]
     public async Task History_and_rules_cannot_be_changed(string sql) =>
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, (await Assert.ThrowsAsync<PostgresException>(() => AppScalar("", Seed.Northpine.ToString(), sql))).SqlState);
 

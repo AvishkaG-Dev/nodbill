@@ -36,6 +36,8 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public DbSet<RequestFile> RequestFiles => Set<RequestFile>();
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<QuoteDraft> QuoteDrafts => Set<QuoteDraft>();
+    public DbSet<QuoteDecision> QuoteDecisions => Set<QuoteDecision>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<Invitation> Invitations => Set<Invitation>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
@@ -58,6 +60,14 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
 
     public IQueryable<Invitation> LockedInvitations(Guid organizationId) =>
         Invitations.FromSql($"SELECT * FROM invitations WHERE organization_id = {organizationId} FOR UPDATE");
+
+    // A database function, because the normal rules show each person only their own messages.
+    public async Task<List<OutboxMessage>> ClaimOutboxAsync(int count, DateTimeOffset now, CancellationToken ct)
+    {
+        var claimed = await OutboxMessages.FromSql($"SELECT * FROM claim_outbox({count}, {now})").IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
+        // UPDATE returns rows in any order. People should read "sent" before "approved".
+        return [.. claimed.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)];
+    }
 
     public Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct)
     {
@@ -89,6 +99,7 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     {
         builder.Properties<Role>().HaveConversion<string>().HaveMaxLength(30);
         builder.Properties<RequestStatus>().HaveConversion<string>().HaveMaxLength(30);
+        builder.Properties<DecisionOutcome>().HaveConversion<string>().HaveMaxLength(30);
         builder.Properties<RequestSource>().HaveConversion<string>().HaveMaxLength(30);
     }
 

@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { server } from './server'
 
-const requestsApi = 'http://localhost:5081/api/v1/orgs/10000000-0000-4000-8000-000000000001/requests'
+const requestsApi = `${server}/api/v1/orgs/10000000-0000-4000-8000-000000000001/requests`
 const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
 const phone = async (page: Page, name: string) => {
@@ -101,7 +102,7 @@ test('AC2 and AC5 a manager records a request that Sam reads and Jo cannot find'
 })
 
 test('AC6 a file over the limit is refused by the real server', async ({ request }) => {
-  const { token } = (await (await request.post('http://localhost:5081/api/test/token/alex')).json()) as { token: string }
+  const { token } = (await (await request.post(`${server}/api/test/token/alex`)).json()) as { token: string }
   const headers = { Authorization: `Bearer ${token}` }
   const [first] = (await (await request.get(requestsApi, { headers })).json()) as { id: string }[]
   const upload = request.post(`${requestsApi}/${first?.id}/files`, { headers, multipart: { file: { name: 'big.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(12 * 1024 * 1024) } } })
