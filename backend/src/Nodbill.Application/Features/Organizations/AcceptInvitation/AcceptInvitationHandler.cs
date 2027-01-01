@@ -44,7 +44,7 @@ public class AcceptInvitationHandler(UserDirectory users, INodbillDb db, AccessS
             var now = clock.GetUtcNow();
             if (!invitation.IsOpen(now)) return Error.InvitationEnded;
             if (!invitation.IsFor(actor.Email)) return new Error(ErrorKind.WrongPerson, "This invitation is for another person");
-            if (isMember) return Error.Conflict("You are already in this agency.");
+            if (isMember) return Error.Conflict("You are already in this organization.");
 
             if (membership is null) db.Memberships.Add(membership = new Membership { Id = Guid.CreateVersion7(), OrganizationId = organizationId, UserId = user.Id });
             membership.JoinWith(invitation, now);

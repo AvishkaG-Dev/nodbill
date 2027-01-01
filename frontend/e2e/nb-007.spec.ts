@@ -1,0 +1,36 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const check = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([])
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true })
+
+test('AC1 to AC4 Pat registers, creates an organization and owns it', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByRole('button', { name: /^Pat Quinn\./ }).click()
+  await expect(page.getByRole('heading', { name: 'Welcome to Nodbill' })).toBeVisible()
+  await expect(page.getByText('pat@example.com')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Create my organization' }).click()
+  await page.getByRole('button', { name: 'Create organization' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Enter the name of your organization.')
+  await page.getByLabel('Organization name').fill('Quinn Studio')
+  await shot(page, 'create-organization')
+  await check(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot(page, 'phone-create-organization')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: 'Create organization' }).click()
+
+  await expect(page.getByRole('heading', { name: 'You have no projects yet' })).toBeVisible()
+  await shot(page, 'new-organization')
+  await check(page)
+  await page.getByRole('link', { name: 'Team' }).click()
+  await expect(page.getByRole('row', { name: /Pat Quinn.*Owner/ })).toBeVisible()
+
+  // Coming back opens the organization. The welcome page is only for people without one.
+  await page.goto('/onboarding')
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
+})

@@ -75,7 +75,7 @@ function SideMenu({ organizationId }: { organizationId: string }) {
       <AgencyTile id={organization.id} name={organization.name} />
       <span className="min-w-0 flex-1">
         <span className="block font-bold wrap-anywhere">{organization.name}</span>
-        <span className="small block text-muted">{me.organizations.length > 1 ? 'Switch agency' : `${count} ${count === 1 ? 'project' : 'projects'}`}</span>
+        <span className="small block text-muted">{me.organizations.length > 1 ? 'Switch organization' : `${count} ${count === 1 ? 'project' : 'projects'}`}</span>
       </span>
     </>
   )

@@ -38,7 +38,7 @@ public class SendInvitationHandler(ProjectAuthorizer access, INodbillDb db, IInv
             await db.LockOrganizationAsync(access.OrganizationId, ct);
             // Looks only inside this agency. It must never reveal that someone belongs to another one.
             if (await db.Memberships.AnyAsync(m => m.OrganizationId == access.OrganizationId && m.RemovedAt == null && m.User.Email == email, ct))
-                return Error.Conflict("This person is already in your agency.");
+                return Error.Conflict("This person is already in your organization.");
             foreach (var old in await db.LockedInvitations(access.OrganizationId).Where(i => i.Email == email && i.AcceptedAt == null && i.RevokedAt == null).ToListAsync(ct))
                 old.RevokedAt = now;
             var invitation = new Invitation

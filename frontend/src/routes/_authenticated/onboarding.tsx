@@ -6,6 +6,7 @@ export const Route = createFileRoute('/_authenticated/onboarding')({
     if (context.me.organizations.length > 0) throw redirect({ to: '/select-organization' })
   },
   component: function Onboarding() {
-    return <NoOrganizationPage email={Route.useRouteContext().me.email} />
+    const { name, email } = Route.useRouteContext().me
+    return <NoOrganizationPage name={name} email={email} />
   },
 })

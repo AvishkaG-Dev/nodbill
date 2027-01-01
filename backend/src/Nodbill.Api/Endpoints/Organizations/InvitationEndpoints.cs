@@ -11,7 +11,7 @@ namespace Nodbill.Api.Endpoints.Organizations;
 
 internal static class InvitationEndpoints
 {
-    private const string RateLimit = "invitations";
+    internal const string RateLimit = "invitations";
 
     public static void AddInvitationRateLimit(this RateLimiterOptions options, int perMinute) => options.AddPolicy(RateLimit, http =>
         RateLimitPartition.GetFixedWindowLimiter(http.Connection.RemoteIpAddress?.ToString() ?? "unknown",

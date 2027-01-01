@@ -32,7 +32,7 @@ export function ProjectPeoplePage({ organizationId, projectId }: { organizationI
         <h2 className="h2">{agency.name}</h2>
         {data.canAdd && <Button variant="second" size="small" onClick={() => setAdding(true)}>Add person</Button>}
       </div>
-      <PeopleTable label="Agency people" rows={staff} rowKey={(person) => person.membershipId} columns={[
+      <PeopleTable label="Organization people" rows={staff} rowKey={(person) => person.membershipId} columns={[
         { title: 'Person', cell: nameCell },
         { title: 'Level', cell: (person) => roleNames[person.role] },
         { title: 'Access', cell: access },

@@ -17,7 +17,7 @@ internal static class DevelopmentSwagger
             {
                 var signIn = context.ApplicationServices.GetRequiredService<SignInConfigResponse>();
                 document.Info = new OpenApiInfo { Title = "Nodbill API", Version = "v1" };
-                document.Tags = new HashSet<OpenApiTag>(new[] { "Sign-in", "Agency", "Projects", "Invitations", "Health" }.Select(name => new OpenApiTag { Name = name }));
+                document.Tags = new HashSet<OpenApiTag>(new[] { "Sign-in", "Organization", "Projects", "Invitations", "Health" }.Select(name => new OpenApiTag { Name = name }));
                 document.Components ??= new OpenApiComponents();
                 document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
                 document.Components.SecuritySchemes[Scheme] = new OpenApiSecurityScheme
@@ -64,6 +64,6 @@ internal static class DevelopmentSwagger
         path.StartsWith("health") ? "Health"
         : path.Contains("/invitations") ? "Invitations"
         : path.Contains("/projects") ? "Projects"
-        : path.Contains("/orgs/") ? "Agency"
+        : path.Contains("/orgs") ? "Organization"
         : "Sign-in";
 }

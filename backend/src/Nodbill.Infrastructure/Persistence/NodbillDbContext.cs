@@ -44,9 +44,20 @@ public partial class NodbillDbContext(DbContextOptions<NodbillDbContext> options
     public IQueryable<Invitation> LockedInvitations(Guid organizationId) =>
         Invitations.FromSql($"SELECT * FROM invitations WHERE organization_id = {organizationId} FOR UPDATE");
 
-    public async Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct)
+    public Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct)
     {
         ExternalIdentities.Add(identity);
+        return TrySaveAsync(ct);
+    }
+
+    public Task<bool> TryAddOrganizationAsync(Organization organization, CancellationToken ct)
+    {
+        Organizations.Add(organization);
+        return TrySaveAsync(ct);
+    }
+
+    private async Task<bool> TrySaveAsync(CancellationToken ct)
+    {
         try
         {
             await SaveChangesAsync(ct);

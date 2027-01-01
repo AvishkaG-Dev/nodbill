@@ -7,12 +7,14 @@ import { formatDate } from '@/lib/utils'
 import { projectsQuery } from '../queries/project.queries'
 
 interface Props {
+  /** Owners and admins. Nobody adds them to projects, so an empty list means the organization has none. */
+  seesAll: boolean
   organizationId: string
   customer: string | undefined
   onCustomer: (customer: string | undefined) => void
 }
 
-export function ProjectsPage({ organizationId, customer, onCustomer }: Props) {
+export function ProjectsPage({ seesAll, organizationId, customer, onCustomer }: Props) {
   const { data: projects } = useSuspenseQuery(projectsQuery(organizationId))
   const customers = [...new Set(projects.map((project) => project.customerName))].sort()
   const shown = customer ? projects.filter((project) => project.customerName === customer) : projects
@@ -21,7 +23,7 @@ export function ProjectsPage({ organizationId, customer, onCustomer }: Props) {
     <>
       <PageTitle title="Projects" text={`Projects you can open: ${projects.length}`} />
       {projects.length === 0 ? (
-        <EmptyState title="You have no projects yet" text="A manager needs to add you to a project. After that, it appears here." />
+        <EmptyState title="You have no projects yet" text={seesAll ? 'Your organization is ready. Its projects will appear here. You can already invite your team from the Team page.' : 'A manager needs to add you to a project. After that, it appears here.'} />
       ) : (
         <>
           <div className="mb-8 max-w-[260px]">

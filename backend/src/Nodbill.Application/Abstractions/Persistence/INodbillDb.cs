@@ -31,4 +31,7 @@ public interface INodbillDb
 
     /// <summary>Adds a new person, or returns false if another request added the same identity first.</summary>
     Task<bool> TryAddIdentityAsync(ExternalIdentity identity, CancellationToken ct);
+
+    /// <summary>Saves a new agency and everything added with it, or returns false if its creator already has one.</summary>
+    Task<bool> TryAddOrganizationAsync(Organization organization, CancellationToken ct);
 }

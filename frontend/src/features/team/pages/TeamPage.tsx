@@ -44,7 +44,7 @@ export function TeamPage({ organizationId }: { organizationId: string }) {
         { title: 'Projects', cell: projectsCell },
         { title: 'Change', hiddenTitle: true, cell: changeCell },
       ]} />
-      <p className="small mt-4 text-muted">Joining the agency does not open any project. People see only the projects they are added to. If you remove someone, their past work stays.</p>
+      <p className="small mt-4 text-muted">Joining the organization does not open any project. People see only the projects they are added to. If you remove someone, their past work stays.</p>
 
       {invitations.length > 0 && (
         <>

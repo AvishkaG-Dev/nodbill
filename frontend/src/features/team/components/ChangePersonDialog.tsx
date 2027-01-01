@@ -41,7 +41,7 @@ export function ChangePersonDialog({ agency, person, projects, onClose }: Props)
         <p className="mb-5">Their access ends immediately, even if they are signed in now. Their past work stays.</p>
         <ErrorNote error={remove.error} />
         <div className="mt-5 flex flex-wrap gap-3">
-          <Button variant="danger" pending={remove.isPending} onClick={() => remove.mutate(undefined, finish(`${person.name} was removed`))}>Remove from agency</Button>
+          <Button variant="danger" pending={remove.isPending} onClick={() => remove.mutate(undefined, finish(`${person.name} was removed`))}>Remove from organization</Button>
           <Button variant="second" onClick={() => setConfirming(false)}>Back</Button>
         </div>
       </Dialog>
@@ -69,7 +69,7 @@ export function ChangePersonDialog({ agency, person, projects, onClose }: Props)
         <ErrorNote error={save.error} />
         <div className="flex flex-wrap gap-3">
           <Button type="submit" pending={save.isPending}>Save changes</Button>
-          <Button variant="danger" onClick={() => setConfirming(true)}>Remove from agency</Button>
+          <Button variant="danger" onClick={() => setConfirming(true)}>Remove from organization</Button>
         </div>
       </form>
     </Dialog>

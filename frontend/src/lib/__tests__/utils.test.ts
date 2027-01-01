@@ -16,7 +16,7 @@ test('names and dates are short', () => {
 test('only our own error messages are shown to people', () => {
   const failed = (status: number, data: unknown) =>
     new AxiosError('x', undefined, undefined, undefined, { status, data, statusText: '', headers: {}, config: { headers: new AxiosHeaders() } })
-  expect(toApiError(failed(409, { type: 'conflict', title: 'This person is already in your agency.' })).message).toBe('This person is already in your agency.')
+  expect(toApiError(failed(409, { type: 'conflict', title: 'This person is already in your organization.' })).message).toBe('This person is already in your organization.')
   expect(toApiError(failed(500, { type: 'https://tools.ietf.org/x', title: 'Internal detail' })).message).toBe('Something went wrong. Please try again.')
   expect(toApiError(new AxiosError('Network Error')).message).toContain('could not be reached')
 })

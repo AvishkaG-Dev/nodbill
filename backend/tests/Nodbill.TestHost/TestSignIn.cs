@@ -28,6 +28,7 @@ public sealed class TestSignIn
         Person("alex", "Alex Morgan", "alex@harborbooks.example", 6, "Customer of both agencies"),
         Person("nina", "Nina Ross", "nina@redwood.example", 7, "Owner, Redwood Digital"),
         Person("kim", "Kim Reyes", "kim@example.com", 8, "Signed in, but not invited yet"),
+        Person("pat", "Pat Quinn", "pat@example.com", 9, "New account, no agency"),
     ];
 
     private readonly RsaSecurityKey _key = new(RSA.Create(2048)) { KeyId = "test" };

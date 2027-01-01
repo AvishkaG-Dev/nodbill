@@ -28,7 +28,7 @@ public static class Seed
     {
         if (await db.Organizations.AnyAsync()) return;
         var now = new DateTimeOffset(2027, 1, 4, 9, 0, 0, TimeSpan.Zero);
-        var users = TestSignIn.People.Where(p => p.Key != "kim").ToDictionary(p => p.Key, p => new User { Id = Guid.CreateVersion7(), DisplayName = p.Name, Email = p.Email, CreatedAt = now });
+        var users = TestSignIn.People.Where(p => p.Key is not ("kim" or "pat")).ToDictionary(p => p.Key, p => new User { Id = Guid.CreateVersion7(), DisplayName = p.Name, Email = p.Email, CreatedAt = now });
         foreach (var person in TestSignIn.People.Where(p => users.ContainsKey(p.Key)))
             db.Add(new ExternalIdentity { Id = Guid.CreateVersion7(), User = users[person.Key], TenantId = TestSignIn.TenantId, ObjectId = person.ObjectId });
 

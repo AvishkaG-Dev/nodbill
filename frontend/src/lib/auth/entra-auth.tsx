@@ -30,9 +30,9 @@ export async function createEntraAuth(config: SignInConfig): Promise<AuthClient>
     msal.setActiveAccount(msal.getAllAccounts()[0] ?? null)
   }
 
-  const signIn: AuthClient['signIn'] = async ({ returnTo, otherAccount } = {}) => {
+  const signIn: AuthClient['signIn'] = async ({ returnTo, otherAccount, newAccount } = {}) => {
     sessionStorage.setItem(returnKey, returnTo ?? '/select-organization')
-    await msal.loginRedirect({ scopes, prompt: otherAccount ? 'login' : undefined })
+    await msal.loginRedirect({ scopes, prompt: newAccount ? 'create' : otherAccount ? 'login' : undefined })
   }
 
   return {

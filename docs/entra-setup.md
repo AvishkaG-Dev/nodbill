@@ -47,7 +47,7 @@ Put the values in `backend/src/Nodbill.Api/appsettings.Development.json`, which 
 
 ## 6. Prove it works
 
-1. Start the API once to create the tables, then run `create-agency` with your own email address (see `backend/README.md`).
+1. Start the API once to create the tables, then run `create-organization` with your own email address (see `backend/README.md`).
 2. Start the API and the web app, open the printed link and sign in with that email.
 3. Invite a second address and accept it in a private window. Then remove that person and check that access ends at once.
 4. Record the result under AC9 in `docs/features/NB-001.md`.

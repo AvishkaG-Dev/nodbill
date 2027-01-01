@@ -9,8 +9,8 @@ import type { MyOrganization } from '../types/organization.types'
 export const ChooseOrganizationPage = ({ organizations }: { organizations: MyOrganization[] }) => (
   <SplitLayout>
     <div className="grid gap-1.5">
-      <h1 className="h1">Choose an agency</h1>
-      <p>One login. Each agency sees only its own work with you.</p>
+      <h1 className="h1">Choose an organization</h1>
+      <p>One login. Each organization sees only its own work with you.</p>
     </div>
     <Card className="p-0">
       <ul>

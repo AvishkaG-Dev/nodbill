@@ -13,7 +13,7 @@ switch (args)
     case ["migrate", ..]:
         await using (var db = DependencyInjection.OwnerDb(builder.Configuration)) await db.Database.MigrateAsync();
         return;
-    case ["create-agency", var name, var ownerEmail, ..]:
+    case ["create-organization" or "create-agency", var name, var ownerEmail, ..]:
         await using (var db = DependencyInjection.OwnerDb(builder.Configuration))
         {
             var invitation = await AgencySetup.CreateAsync(db, name, ownerEmail, DateTimeOffset.UtcNow);

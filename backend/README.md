@@ -42,7 +42,7 @@ A deployed API gets only `ConnectionStrings__App`, as an environment setting.
 
 ```powershell
 dotnet run --project src/Nodbill.Api -- migrate
-dotnet run --project src/Nodbill.Api -- create-agency "My Agency" owner@example.com   # Prints the owner's invitation link
+dotnet run --project src/Nodbill.Api -- create-organization "My Organization" owner@example.com   # Prints the owner's invitation link
 ```
 
 In development, invitation emails are saved in `.local/mail`, which Git ignores. Outside development, invitations are refused until email is added in Step 3.

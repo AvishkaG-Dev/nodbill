@@ -24,7 +24,12 @@ internal class ExternalIdentityConfiguration : IEntityTypeConfiguration<External
 
 internal class OrganizationConfiguration : IEntityTypeConfiguration<Organization>
 {
-    public void Configure(EntityTypeBuilder<Organization> e) => e.Property(x => x.Name).HasMaxLength(200);
+    public void Configure(EntityTypeBuilder<Organization> e)
+    {
+        e.Property(x => x.Name).HasMaxLength(200);
+        e.HasIndex(x => x.CreatedByUserId).IsUnique();
+        e.HasOne<User>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+    }
 }
 
 internal class MembershipConfiguration : IEntityTypeConfiguration<Membership>

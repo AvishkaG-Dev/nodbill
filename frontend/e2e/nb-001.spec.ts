@@ -6,7 +6,7 @@ const redwood = '10000000-0000-4000-8000-000000000002'
 const booking = '20000000-0000-4000-8000-000000000003'
 
 async function signIn(page: Page, name: string) {
-  await page.getByRole('button', { name: /^(Sign in or create an account|Continue to sign in)$/ }).click()
+  await page.getByRole('button', { name: /^(Sign in|Continue to sign in)$/ }).click()
   await page.getByRole('button', { name: new RegExp(`^${name}\\.`) }).click()
 }
 
@@ -27,7 +27,7 @@ test('AC1 Alex signs in once, sees two agencies and switches', async ({ page }) 
   await shot(page, 'sign-in')
   await check(page)
   await signIn(page, 'Alex Morgan')
-  await expect(page.getByRole('heading', { name: 'Choose an agency' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Choose an organization' })).toBeVisible()
   await shot(page, 'choose')
   await check(page)
   await page.getByRole('link', { name: 'Open Northpine Agency' }).click()
@@ -35,7 +35,7 @@ test('AC1 Alex signs in once, sees two agencies and switches', async ({ page }) 
   await expect(projectCards(page)).toHaveText([/Store refresh/, /Loyalty app/])
   await shot(page, 'customer-home')
   await check(page)
-  await page.getByRole('link', { name: /Switch agency/ }).click()
+  await page.getByRole('link', { name: /Switch organization/ }).click()
   await page.getByRole('link', { name: 'Open Redwood Digital' }).click()
   await expect(projectCards(page)).toHaveText([/Email campaign/])
   await expect(page.getByText('Store refresh')).toHaveCount(0)
@@ -80,7 +80,7 @@ test('AC2 Jo cannot find Booking site until added, and loses it at once', async 
 
 test('AC3 and AC4 Kim has no agency, then joins by invitation once', async ({ browser, request }) => {
   const kim = await as(browser, 'Kim Reyes')
-  await expect(kim.getByRole('heading', { name: 'You are signed in, but not in a workspace yet' })).toBeVisible()
+  await expect(kim.getByRole('heading', { name: 'Welcome to Nodbill' })).toBeVisible()
   await shot(kim, 'no-workspace')
   await check(kim)
 
@@ -119,8 +119,8 @@ test('AC3 and AC4 Kim has no agency, then joins by invitation once', async ({ br
   await dana.reload()
   await dana.getByRole('button', { name: 'Change Kim Reyes' }).click()
   await shot(dana, 'change-person')
-  await dana.getByRole('button', { name: 'Remove from agency' }).click()
-  await dana.getByRole('button', { name: 'Remove from agency' }).click()
+  await dana.getByRole('button', { name: 'Remove from organization' }).click()
+  await dana.getByRole('button', { name: 'Remove from organization' }).click()
   await expect(dana.getByRole('row', { name: /Kim Reyes/ })).toHaveCount(0)
   await kim.goto(`/${northpine}/projects`)
   await expect(kim.getByRole('heading', { name: 'This page is not available' })).toBeVisible()

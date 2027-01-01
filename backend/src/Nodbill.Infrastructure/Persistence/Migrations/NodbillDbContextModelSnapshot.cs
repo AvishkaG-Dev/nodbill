@@ -244,6 +244,10 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -251,6 +255,9 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                         .HasColumnName("name");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId")
+                        .IsUnique();
 
                     b.ToTable("organizations");
                 });
@@ -461,6 +468,14 @@ namespace Nodbill.Infrastructure.Persistence.Migrations
                     b.Navigation("Organization");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Nodbill.Domain.Organizations.Organization", b =>
+                {
+                    b.HasOne("Nodbill.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Nodbill.Domain.Projects.Project", b =>
