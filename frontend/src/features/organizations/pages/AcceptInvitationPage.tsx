@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ErrorNote, LoadError, Loading } from '@/components/common/states'
 import { SplitLayout } from '@/components/layouts/split-layout'
 import { Button } from '@/components/ui/button'
@@ -15,12 +15,13 @@ import { forgetInvitationToken, readInvitationToken } from '../utils/invitation-
 
 const path = '/accept-invitation'
 
-export function AcceptInvitationPage() {
+/** join: the person already chose to continue, then signed in. Do not ask again. */
+export function AcceptInvitationPage({ join }: { join: boolean }) {
   const [token] = useState(readInvitationToken)
-  return <SplitLayout>{token ? <Invitation token={token} /> : <Ended />}</SplitLayout>
+  return <SplitLayout>{token ? <Invitation token={token} join={join} /> : <Ended />}</SplitLayout>
 }
 
-function Invitation({ token }: { token: string }) {
+function Invitation({ token, join }: { token: string; join: boolean }) {
   const { auth, signInAsAnother } = useSession()
   const client = useQueryClient()
   const navigate = useNavigate()
@@ -34,7 +35,12 @@ function Invitation({ token }: { token: string }) {
     },
   })
 
-  if (preview.isPending) return <Loading />
+  const { mutate } = accept
+  const joinNow = join && auth.isSignedIn()
+  // Accepting twice is safe, so it does not matter if this runs again.
+  useEffect(() => { if (joinNow) mutate() }, [joinNow, mutate])
+
+  if (preview.isPending || (joinNow && !accept.isError)) return <Loading />
   if (preview.isError) {
     return toApiError(preview.error).type === 'invitation-ended' ? <Ended /> : <LoadError error={preview.error} onRetry={() => void preview.refetch()} />
   }
@@ -46,7 +52,7 @@ function Invitation({ token }: { token: string }) {
           <h1 className="h1">This invitation is for another person</h1>
           <p>You are signed in as {auth.email() ?? 'someone else'}. The invitation was sent to a different email address, so nothing was added to your account.</p>
         </div>
-        <Button onClick={() => void signInAsAnother(path)}>Sign in with another account</Button>
+        <Button onClick={() => void signInAsAnother(`${path}?join=true`)}>Sign in with another account</Button>
         <Button asChild variant="second"><Link to="/select-organization">Go to my projects</Link></Button>
       </>
     )
@@ -70,7 +76,7 @@ function Invitation({ token }: { token: string }) {
       {auth.isSignedIn() ? (
         <Button pending={accept.isPending} onClick={() => accept.mutate()}>Join {organizationName}</Button>
       ) : (
-        <Button onClick={() => void auth.signIn({ returnTo: path })}>Continue to sign in</Button>
+        <Button onClick={() => void auth.signIn({ returnTo: `${path}?join=true` })}>Continue to sign in</Button>
       )}
       <p className="small text-muted">Sign in with this email address. The invitation works once and ends on {formatDate(expiresAt)}.</p>
     </>

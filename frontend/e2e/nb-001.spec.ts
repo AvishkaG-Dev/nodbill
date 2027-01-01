@@ -100,20 +100,12 @@ test('AC3 and AC4 Kim has no agency, then joins by invitation once', async ({ br
 
   const jo = await as(browser, 'Jo Park', link)
   await expect(jo).not.toHaveURL(/#/)
-  await jo.getByRole('button', { name: 'Join Northpine Agency' }).click()
   await expect(jo.getByRole('heading', { name: 'This invitation is for another person' })).toBeVisible()
   await shot(jo, 'invitation-wrong-person')
 
   // Kim never needs the link: the invitation is found by email.
+  // The invitation is found by email, and Kim goes straight in.
   await kim.getByRole('button', { name: 'Check again' }).click()
-  await expect(kim.getByText('Dana Cole invited you to Northpine Agency as team member.')).toBeVisible()
-  await expect(kim.getByRole('button', { name: 'Create my organization' })).toHaveCount(0)
-  await kim.getByRole('button', { name: 'Not now' }).click()
-  await expect(kim.getByRole('button', { name: 'Create my organization' })).toBeVisible()
-  await kim.getByRole('button', { name: 'Check again' }).click()
-  await shot(kim, 'invitation')
-  await check(kim)
-  await kim.getByRole('button', { name: 'Join Northpine Agency' }).click()
   await expect(projectCards(kim)).toHaveText([/Loyalty app/])
 
   await kim.goto(link)

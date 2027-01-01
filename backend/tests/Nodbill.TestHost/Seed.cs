@@ -20,7 +20,7 @@ public static class Seed
     public static readonly Guid GreenFernCafe = Guid.Parse("30000000-0000-4000-8000-000000000002");
     private static readonly Guid RedwoodHarborBooks = Guid.Parse("30000000-0000-4000-8000-000000000003");
 
-    /// <summary>A fixed ID per person and agency, so tests can name a membership.</summary>
+    /// <summary>A fixed ID per person and organization, so tests can name a membership.</summary>
     public static Guid MembershipId(string person, Guid orgId) =>
         Guid.Parse($"40000000-0000-4000-8000-{Array.FindIndex(TestSignIn.People, p => p.Key == person) + 1:d6}{(orgId == Northpine ? 1 : 2):d6}");
 
@@ -28,7 +28,7 @@ public static class Seed
     {
         if (await db.Organizations.AnyAsync()) return;
         var now = new DateTimeOffset(2027, 1, 4, 9, 0, 0, TimeSpan.Zero);
-        var users = TestSignIn.People.Where(p => p.Key is not ("kim" or "pat")).ToDictionary(p => p.Key, p => new User { Id = Guid.CreateVersion7(), DisplayName = p.Name, Email = p.Email, CreatedAt = now });
+        var users = TestSignIn.People.Where(p => p.Key is not ("kim" or "pat" or "rae")).ToDictionary(p => p.Key, p => new User { Id = Guid.CreateVersion7(), DisplayName = p.Name, Email = p.Email, CreatedAt = now });
         foreach (var person in TestSignIn.People.Where(p => users.ContainsKey(p.Key)))
             db.Add(new ExternalIdentity { Id = Guid.CreateVersion7(), User = users[person.Key], TenantId = TestSignIn.TenantId, ObjectId = person.ObjectId });
 

@@ -50,3 +50,25 @@ test('AC8 a team member creates their own organization from the menu', async ({ 
   await page.getByRole('link', { name: /Switch organization/ }).click()
   await expect(page.getByRole('link', { name: 'Open Northpine Agency' })).toBeVisible()
 })
+
+test('AC9 a new person with the invitation link signs in once and is in', async ({ page, browser, request }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: /^Nina Ross\./ }).click()
+  await page.getByRole('link', { name: 'Team' }).click()
+  await page.getByRole('button', { name: 'Invite person' }).click()
+  await page.getByLabel('Email', { exact: true }).fill('rae@example.com')
+  await page.getByRole('button', { name: 'Send invitation' }).click()
+  await expect(page.getByRole('row', { name: /rae@example.com/ })).toBeVisible()
+  const inbox = (await (await request.get('http://localhost:5081/api/test/inbox')).json()) as { to: string; link: string }[]
+
+  const rae = await (await browser.newContext()).newPage()
+  await rae.goto(inbox.find((email) => email.to === 'rae@example.com')?.link ?? '')
+  await expect(rae.getByRole('heading', { name: 'Join Redwood Digital' })).toBeVisible()
+  await shot(rae, 'invitation')
+  await check(rae)
+  await rae.getByRole('button', { name: 'Continue to sign in' }).click()
+  await rae.getByRole('button', { name: /^Rae Bell\./ }).click()
+  await expect(rae.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible()
+  await expect(rae.getByText('Redwood Digital').first()).toBeVisible()
+})
